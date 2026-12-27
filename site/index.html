@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Image Reducer: smaller PNG files, and pictures for displays</title>
+<meta name="description" content="Reduce the colours of a picture and see the difference at once. For small PNG files, and for displays on microcontrollers with LVGL, TouchGFX or your own code. Nothing leaves your computer.">
+<meta name="theme-color" content="#046a45">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://electronics-engineering.github.io/Image-Reducer/">
+<meta property="og:title" content="Image Reducer">
+<meta property="og:description" content="Smaller PNG files, and pictures for displays with LVGL, TouchGFX or your own code. Nothing leaves your computer.">
+<meta property="og:image" content="https://electronics-engineering.github.io/Image-Reducer/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A landscape before and after, side by side: with all its colours, and with 16 of them">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://electronics-engineering.github.io/Image-Reducer/">
+<link rel="icon" href="icon-180.png" type="image/png" sizes="180x180">
+<link rel="icon" href="icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+
+<header>
+  <h1><img src="icon.svg" alt="" width="32" height="32">Image Reducer</h1>
+  <nav aria-label="Page">
+    <button type="button" class="quiet" id="theme">Dark</button>
+    <button type="button" class="quiet" id="add-folder" hidden>Add folder</button>
+    <button type="button" class="gold" id="add">Add pictures</button>
+  </nav>
+  <input type="file" id="files" accept="image/*" multiple hidden>
+  <input type="file" id="folder" webkitdirectory multiple hidden>
+</header>
+
+<main>
+  <section class="view" aria-label="Picture">
+    <div class="stage" id="stage">
+      <canvas id="before" aria-hidden="true"></canvas>
+      <canvas id="after" aria-hidden="true"></canvas>
+      <span class="tag left" aria-hidden="true">Before</span>
+      <span class="tag right" id="after-tag" aria-hidden="true">After</span>
+      <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Boundary between before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoom-out" aria-label="Smaller">−</button>
+        <button type="button" id="zoom-real" aria-label="Zoom, press for 100%">100%</button>
+        <button type="button" id="zoom-in" aria-label="Larger">+</button>
+        <button type="button" id="zoom-fit">Fit</button>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <p id="empty-text">Drop pictures here, or paste them.</p>
+        <button type="button" class="green" id="choose">Choose pictures</button>
+      </div>
+    </div>
+    <p class="hint" id="hint">This is an example. Drop your own pictures anywhere, or paste them. Others to try: <button type="button" class="link" data-example="landscape">landscape</button>, <button type="button" class="link" data-example="oscilloscope">oscilloscope</button>, <button type="button" class="link" data-example="icon">icon</button>.</p>
+  </section>
+
+  <section class="batch" id="batch" aria-label="All pictures" hidden>
+    <div class="batch-top">
+      <p class="selectable"><b id="batch-count"></b><small id="batch-size"></small></p>
+      <button type="button" id="batch-add">Add</button>
+      <button type="button" id="batch-clear">Remove all</button>
+    </div>
+    <ul class="pictures" id="pictures" aria-label="Pictures"></ul>
+    <div class="batch-out">
+      <button type="button" class="filling" id="download-all"><i></i><span>Download all as ZIP</span></button>
+      <button type="button" class="filling" id="save-all" hidden><i></i><span>Save into a folder</span></button>
+    </div>
+  </section>
+
+  <div class="side">
+    <form class="settings" id="settings" aria-label="Settings" autocomplete="off">
+      <fieldset class="scope" data-when="several" hidden>
+        <legend>Settings for</legend>
+        <label><input type="radio" name="scope" value="all" checked><span>All pictures</span></label>
+        <label><input type="radio" name="scope" value="one"><span>Only this one</span></label>
+      </fieldset>
+      <fieldset class="presets">
+        <legend>A smaller PNG file</legend>
+        <label><input type="radio" name="preset" value="lossless"><i class="steps all" aria-hidden="true"></i><b>Lossless</b><small>no change</small></label>
+        <label><input type="radio" name="preset" value="indexed"><i class="steps few" aria-hidden="true"></i><b>Indexed</b><small>2 to 256 colours</small></label>
+      </fieldset>
+      <fieldset class="presets">
+        <legend>A picture for a display</legend>
+        <label><input type="radio" name="preset" value="lvgl"><b>LVGL 9</b><small>C or binary</small></label>
+        <label><input type="radio" name="preset" value="touchgfx"><b>TouchGFX</b><small>PNG file</small></label>
+        <label><input type="radio" name="preset" value="own"><b>Own code</b><small>C or binary</small></label>
+      </fieldset>
+
+      <div class="field line" data-when="deep" role="radiogroup" aria-labelledby="depth-name">
+        <b id="depth-name">Display</b>
+        <label><input type="radio" name="depth" value="16">16-bit colour</label>
+        <label><input type="radio" name="depth" value="24">24-bit colour</label>
+      </div>
+
+      <fieldset class="field" data-when="display">
+        <legend>Format</legend>
+        <div class="ways" id="ways"></div>
+        <p class="about selectable" id="way-text" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="field" data-when="stencil">
+        <legend>Stencil from</legend>
+        <div class="choices">
+          <label><input type="radio" name="stencil" value="alpha">Alpha</label>
+          <label><input type="radio" name="stencil" value="dark">Dark parts</label>
+          <label><input type="radio" name="stencil" value="bright">Bright parts</label>
+        </div>
+      </fieldset>
+
+      <div class="field" data-when="saved">
+        <div class="line" data-when="file" role="radiogroup" aria-labelledby="file-name">
+          <b id="file-name">File</b>
+          <label><input type="radio" name="file" value="source"><span id="source-name">C file (.c)</span></label>
+          <label><input type="radio" name="file" value="binary">Binary (.bin)</label>
+        </div>
+        <label class="check" data-when="swappable"><input type="checkbox" id="swapped" name="swapped"><span>Swap the bytes of each colour <small>if an SPI display gets them straight from the memory</small></span></label>
+        <div class="check" data-when="ground"><label><input type="checkbox" id="filled" name="filled"><span>Fill what is transparent <small id="ground-text"></small></span></label><input type="color" id="ground" name="ground" aria-label="Colour behind the picture"></div>
+      </div>
+
+      <fieldset class="field" data-when="palette">
+        <legend>Colour depth</legend>
+        <div class="choices" id="depths">
+          <label><input type="radio" name="colourDepth" value="RGB888"><span>RGB888</span></label>
+          <label><input type="radio" name="colourDepth" value="RGB666"><span>RGB666</span></label>
+          <label><input type="radio" name="colourDepth" value="RGB565"><span>RGB565</span></label>
+          <label><input type="radio" name="colourDepth" value="RGB555"><span>RGB555</span></label>
+          <label><input type="radio" name="colourDepth" value="RGB444"><span>RGB444</span></label>
+          <label><input type="radio" name="colourDepth" value="RGB332"><span>RGB332</span></label>
+          <label><input type="radio" name="colourDepth" value="RGB222"><span>RGB222</span></label>
+        </div>
+        <p class="about selectable" id="depth-text" aria-live="polite"></p>
+      </fieldset>
+
+      <div class="field" data-when="palette">
+        <label for="colours">Colours <small>the best ones for each picture</small></label>
+        <div class="slider"><input type="range" id="colours" aria-label="Colours"><input type="number" id="colours-number" min="2" max="256" step="1" aria-label="Number of colours"></div>
+      </div>
+
+      <div class="field" data-when="dithered">
+        <label for="strength">Dithering <small>hides steps in gradual changes</small></label>
+        <div class="slider"><input type="range" id="strength" name="strength" min="0" max="100" step="5"><output for="strength" id="strength-shown"></output></div>
+      </div>
+
+      <div class="field">
+        <label for="size">Size</label>
+        <select id="size" name="size"></select>
+        <div class="row" data-when="custom"><input type="number" id="width" min="1" max="16384" aria-label="Width in pixels"><span>×</span><input type="number" id="height" min="1" max="16384" aria-label="Height in pixels"><span>pixels</span></div>
+        <div class="row" data-when="resized" role="radiogroup" aria-label="If the shape is different"><label><input type="radio" name="fit" value="inside">Show all of it</label><label><input type="radio" name="fit" value="cover">Fill, cut off the rest</label></div>
+      </div>
+
+      <details data-when="expert">
+        <summary>Expert</summary>
+        <div class="field" data-when="dithered">
+          <label for="dither">Dithering method</label>
+          <select id="dither" name="dither">
+            <option value="floyd-steinberg">Floyd-Steinberg: fine grain</option>
+            <option value="riemersma">Riemersma: grain without direction</option>
+            <option value="ordered">Ordered: regular pattern, small files</option>
+          </select>
+        </div>
+        <div class="field" data-when="compared">
+          <label for="space">Colours are compared</label>
+          <select id="space" name="space">
+            <option value="oklab">as the eye sees them (OkLab)</option>
+            <option value="srgb">by their numbers (sRGB)</option>
+            <option value="linear">by their light (linear)</option>
+          </select>
+        </div>
+        <div class="field" data-when="rounded">
+          <label for="rounding">The display makes 24 bits of 16</label>
+          <select id="rounding" name="rounding">
+            <option value="replicate">by repeating the high bits, as most do</option>
+            <option value="centered">with a middle value</option>
+            <option value="truncate">with zeros</option>
+            <option value="high">with ones</option>
+          </select>
+        </div>
+        <div class="field" data-when="png">
+          <label for="level">Compression</label>
+          <select id="level" name="level">
+            <option value="best">as small as possible</option>
+            <option value="fast">fast</option>
+          </select>
+        </div>
+      </details>
+
+      <details class="numbers">
+        <summary>Numbers</summary>
+        <dl class="selectable" id="figures"></dl>
+        <div class="swatches" id="swatches" role="img" aria-label="Palette"></div>
+      </details>
+
+      <footer class="selectable">Your pictures stay on this computer: this page can’t connect to any server.<br>Image Reducer <span id="version">1.0.0</span> · <a href="https://github.com/Electronics-Engineering/Image-Reducer" target="_blank" title="In a new tab">Source code</a> · <a href="licences.html" target="_blank" title="In a new tab">Licences</a></footer>
+    </form>
+
+    <section class="result" aria-label="Result">
+      <p class="notes selectable" id="notes" hidden></p>
+      <p class="sizes selectable" id="sizes" role="status"><span id="size-before"></span><span id="size-arrow" aria-hidden="true">→</span><strong id="size-after"></strong><span id="size-unit"></span><em id="saving"></em></p>
+      <button type="button" class="green filling" id="download" disabled><i></i><span>Download</span></button>
+    </section>
+  </div>
+</main>
+
+<div class="drop" id="drop" hidden><p>Drop to add</p></div>
+<dialog id="dialog" aria-labelledby="dialog-text">
+  <form method="dialog"><p class="selectable" id="dialog-text"></p><div><button type="submit" value="no" id="dialog-no">Cancel</button><button type="submit" class="green" value="yes" id="dialog-yes">OK</button></div></form>
+</dialog>
+<noscript><p class="without">This page needs JavaScript. It works on your pictures in your browser and doesn’t send them anywhere.</p></noscript>
+</body>
+</html>

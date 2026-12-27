@@ -1,0 +1,71 @@
+#& Release - a tag such as v1.0.0 on master tests that version, puts its page online, and makes the release on GitHub.
+#
+#? Before the tag, the new version has to be in package.json, site/index.html, site/app/hire.js and CHANGELOG.md. The tests compare them.
+#? Two settings have to be made once: Settings, Pages, Source "GitHub Actions"; and Settings, Environments, github-pages, where tags that match v* may deploy.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]                                 # nothing else puts a page online
+
+permissions:
+  contents: read                                 # read the repository, nothing else
+
+concurrency:
+  group: release                                 # one page, so one release after the other
+  cancel-in-progress: false                      # a half-published page helps nobody
+
+jobs:
+  test:
+    name: "release:test"
+    runs-on: ubuntu-24.04                        # pinned runner image
+    timeout-minutes: 10                          # minutes before a hung job is cancelled
+    steps:
+      - uses: actions/checkout@v7                # the tagged commit
+        with:
+          persist-credentials: false             # no step pushes, so no token stays in the clone
+      - uses: actions/setup-node@v7              # Node runs the sources as they are
+        with:
+          node-version: 24                       # pinned to the Node 24 line
+      - name: Compare the tag with the version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"  # a wrong tag stops everything
+      - name: Run the tests
+        run: npm test                            # exits 1 on a failure
+      - uses: actions/upload-pages-artifact@v5   # hands the page to the next job
+        with:
+          path: site                             # the folder is the page, nothing has to be built
+
+  page:
+    name: "release:page"
+    needs: test                                  # only a version that works
+    runs-on: ubuntu-24.04                        # pinned runner image
+    timeout-minutes: 10                          # minutes before a hung job is cancelled
+    permissions:
+      pages: write                               # put the page online
+      id-token: write                            # prove where it comes from
+    environment:
+      name: github-pages                         # rules for it can be set there
+      url: ${{ steps.pages.outputs.page_url }}   # shown next to the job
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5            # GitHub's own way
+
+  notes:
+    name: "release:notes"
+    needs: page                                  # a release that nobody can open helps nobody
+    runs-on: ubuntu-24.04                        # pinned runner image
+    timeout-minutes: 5                           # minutes before a hung job is cancelled
+    permissions:
+      contents: write                            # make the release
+    steps:
+      - uses: actions/checkout@v7                # the tagged commit
+        with:
+          persist-credentials: false             # no step pushes, so no token stays in the clone
+      - name: Take what the changelog says about this version
+        run: awk -v version="${GITHUB_REF_NAME#v}" '/^## /{ on = ($2 == version); next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+      - name: Make the release
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Image Reducer ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}          # only valid for this job
+          GH_REPO: ${{ github.repository }}      # where it belongs

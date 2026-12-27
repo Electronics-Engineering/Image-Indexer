@@ -1,0 +1,17 @@
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format("woff2"); }
+:root { color-scheme: light dark; }
+body { margin: 0; background: #fff; color: #1c1c1c; font: 17px/1.55 Barlow, system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { margin: 24px 0 8px; font-size: 34px; line-height: 1.15; }
+h2 { margin: 36px 0 8px; font-size: 21px; }
+p, ul { margin: 0 0 14px; }
+ul { padding-left: 20px; }
+li { margin-bottom: 6px; }
+a { color: #046a45; }
+:focus-visible { outline: 3px solid #046a45; outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  body { background: #262626; color: #f0f0f0; }
+  a { color: #56c596; }
+  :focus-visible { outline-color: #f6c445; }
+}

@@ -1,0 +1,38 @@
+#& Checks - every pull request, before it lands on master.
+#
+#? It runs what a developer can run as well: `npm test`. There is nothing to install and nothing to build.
+
+name: Checks
+
+on:
+  pull_request:                                  # check a change before it lands; a push alone starts nothing
+
+permissions:
+  contents: read                                 # read the repository, nothing else
+
+concurrency:
+  group: checks-${{ github.ref }}                # one run for each branch
+  cancel-in-progress: true                       # a newer commit stops the run of an older one
+
+jobs:
+  test:
+    name: "test (${{ matrix.os }}, Node ${{ matrix.node }})"
+    strategy:
+      fail-fast: false                           # a failure on one system says nothing about the others
+      matrix:
+        os: [ubuntu-24.04]
+        node: [22, 24, 26]
+        include:                                 # one version is enough to notice what is different there
+          - { os: windows-2025, node: 24 }
+          - { os: macos-26, node: 24 }
+    runs-on: ${{ matrix.os }}                    # pinned runner images
+    timeout-minutes: 15                          # minutes before a hung job is cancelled
+    steps:
+      - uses: actions/checkout@v7                # the commit under test
+        with:
+          persist-credentials: false             # no step pushes, so no token stays in the clone
+      - uses: actions/setup-node@v7              # the version under test
+        with:
+          node-version: ${{ matrix.node }}       # a line that is still supported
+      - name: Run the tests
+        run: npm test                            # exits 1 on a failure
