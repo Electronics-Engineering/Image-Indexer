@@ -6,7 +6,7 @@ Makes PNG files smaller, and turns pictures into data for displays on microcontr
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/page-dark.png">
-  <img src="docs/page-light.png" width="1280" height="800" alt="The page with a landscape before and after, reduced to 32 colours. The file went from 2.21 MB to 189 KB.">
+  <img src="docs/page-light.png" width="1280" alt="The page with a landscape before and after, reduced to 32 colours. The file went from 2.21 MB to 189 KB.">
 </picture>
 
 - **See what you lose:** before and after stand side by side with a boundary that you can drag, and you can zoom in to single pixels.
@@ -22,7 +22,7 @@ It opens every kind of picture that your browser can show. If a picture moves, i
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/list-dark.png">
-  <img src="docs/list-light.png" width="1280" height="800" alt="Twelve icons in a list on the left, as I8 pictures for LVGL. On the right, all formats with the memory that each of them needs.">
+  <img src="docs/list-light.png" width="1280" alt="Twelve icons in a list on the left, as I8 pictures for LVGL. On the right, all formats with the memory that each of them needs.">
 </picture>
 
 ## Colour depth
