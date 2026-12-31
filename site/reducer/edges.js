@@ -1,7 +1,7 @@
 /**
  * Pixels on edges. Where two areas meet, most pictures have pixels that are a mix of both, so that the edge looks smooth.
- * With enough colours, they get something in between. With only a few, the entry that looks most like the mix can be a
- * completely different colour: a white sign on green gets a yellow rim. Such a pixel belongs to one of the two sides.
+ * With enough colors, they get something in between. With only a few, the entry that looks most like the mix can be a
+ * completely different color: a white sign on green gets a yellow rim. Such a pixel belongs to one of the two sides.
  */
 
 import { pointsOf } from './picture.js';
@@ -12,9 +12,9 @@ const EDGE = 64;
 const ROUNDED = 6;
 /** What differs less than this from one side is a part of it. */
 const SIDE = 8;
-/** What is darker or brighter than both neighbours in its row or column by more than this is a line of its own. */
+/** What is darker or brighter than both neighbors in its row or column by more than this is a line of its own. */
 const LINE = 24;
-/** An entry that is further away from a colour than this looks like another colour. Black and white are 255 apart. */
+/** An entry that is further away from a color than this looks like another color. Black and white are 255 apart. */
 const WRONG = 40;
 /** And one that is no further away from the way between two others than this looks like a mix of them. */
 const BETWEEN = 24;
@@ -94,9 +94,9 @@ export function* mixesOf(picture) {
 }
 
 /**
- * Give pixels on edges the colour of an area beside them if the palette has nothing that fits. That is so if the entry that
+ * Give pixels on edges the color of an area beside them if the palette has nothing that fits. That is so if the entry that
  * they would get is wrong, if no area beside them has it, and if it doesn't lie between two of these areas either. So a
- * line keeps its own colour, a smooth edge stays smooth, and only strange pixels are gone.
+ * line keeps its own color, a smooth edge stays smooth, and only strange pixels are gone.
  *
  * @param {import('./picture.js').Picture} picture
  * @param {import('./palette/build.js').Palette} palette
@@ -104,15 +104,15 @@ export function* mixesOf(picture) {
  * @returns {Generator<number, import('./picture.js').Picture>} the same one if nothing had to change
  */
 export function* settleEdges(picture, palette, space) {
-  const { colours, nearestOf, off, isCoarse } = palette;
+  const { colors, nearestOf, off, isCoarse } = palette;
   if (isCoarse) return picture; // everything is made of dots then
   const { width, height, ids } = picture;
   const all = picture.known.get(MIXES);
   const isMixed = all ? (p) => all[p] === 1 : (p) => isMix(picture, p); // with many entries, only a few have to be known
-  const isOpaque = (id) => picture.colours[id * 4 + 3] === 255;
+  const isOpaque = (id) => picture.colors[id * 4 + 3] === 255;
   const own = pointsOf(picture, space);
   const alike = [true, false].map((opaque) => mostAlike(picture, palette, opaque));
-  const changed = new Map(); // from a pixel to its new colour
+  const changed = new Map(); // from a pixel to its new color
 
   const around = (p) => {
     const x = p % width, y = (p - x) / width;
@@ -130,7 +130,7 @@ export function* settleEdges(picture, palette, space) {
     let best = -1, least = off[id] * worth * worth;
     for (const area of areas) {
       const squared = distance(palette.points, area, own, id);
-      if (squared >= least || (isOpaque(id) && colours[area * 4 + 3] !== 255)) continue;
+      if (squared >= least || (isOpaque(id) && colors[area * 4 + 3] !== 255)) continue;
       least = squared;
       best = area;
     }
@@ -159,13 +159,13 @@ export function* settleEdges(picture, palette, space) {
   return settled;
 }
 
-/** For every entry, the colour of the picture that is most like it: an opaque one, or any. */
-function mostAlike({ count, colours }, palette, opaque) {
+/** For every entry, the color of the picture that is most like it: an opaque one, or any. */
+function mostAlike({ count, colors }, palette, opaque) {
   const { nearestOf, off } = palette;
   const closest = new Int32Array(palette.count).fill(-1);
   for (let id = 0; id < count; id++) {
     const entry = nearestOf[id];
-    if ((!opaque || colours[id * 4 + 3] === 255) && (closest[entry] < 0 || off[id] < off[closest[entry]])) closest[entry] = id;
+    if ((!opaque || colors[id * 4 + 3] === 255) && (closest[entry] < 0 || off[id] < off[closest[entry]])) closest[entry] = id;
   }
   return closest;
 }

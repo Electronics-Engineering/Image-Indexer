@@ -1,27 +1,27 @@
 /**
- * Chooses the colour of every pixel once more, with everything around it known.
+ * Chooses the color of every pixel once more, with everything around it known.
  *
  * Passing on errors goes from pixel to pixel and never looks back. So it can't tell a sky, where a single pixel of a far
  * entry is the beginning of a soft change, from an even area, where it is only a dot. Here the picture is judged as the
- * eye sees it, see eye.js: a pixel gets another colour, or changes places with a neighbour, if the picture comes closer
+ * eye sees it, see eye.js: a pixel gets another color, or changes places with a neighbor, if the picture comes closer
  * to the original with it. That goes on until hardly anything changes any more.
  *
  * This takes most of the time that a large picture needs. So it is done in bands of rows, each as if the others stayed as
  * they are, and afterwards in the same way at the seams between them. Other workers can take some of them. The bands only
  * depend on the picture, so the result is the same on every computer.
  *
- * If the picture was made smaller, the original is the large one: its colours count with their fractions, as they were
+ * If the picture was made smaller, the original is the large one: its colors count with their fractions, as they were
  * before they were rounded.
  */
 
-import { coloursOf16Bits } from '../depths.js';
+import { colorsOf16Bits } from '../depths.js';
 import { toLight } from '../light.js';
 import { isGlass, pointsOf } from '../picture.js';
 import { PARTS } from '../resize.js';
 import { SPACES, amountsOf } from '../spaces.js';
 import { CENTRE, ITSELF, REACH, WEIGHTS, countsOf, standsOut } from './eye.js';
 
-/** From this share of an error on, a pixel is looked at again if a neighbour has changed. */
+/** From this share of an error on, a pixel is looked at again if a neighbor has changed. */
 const SOMETHING = 0.03;
 /** How much more a pixel counts on its own if it is only dithered a little, see strength.js. */
 const HELD = 0.5;
@@ -30,7 +30,7 @@ const ROUNDS = 8;
 const QUICK_ROUNDS = 1;
 /** If a smaller share of the pixels than this has changed in a round, it is the last one. */
 const FEW = 3e-3;
-/** A smaller gain than this isn't one, or rounding could let two colours take turns forever. */
+/** A smaller gain than this isn't one, or rounding could let two colors take turns forever. */
 const LEAST_GAIN = 1e-6;
 /** A band has about so many rows. With small ones, several workers are done at about the same time. */
 const ROWS = 96;
@@ -41,24 +41,24 @@ const SEAMS_PART = 0.03;
 
 /**
  * @typedef {Object} Choice  what can be stored for a pixel
- * @property {Float32Array} own       for every colour of the picture its three amounts of light, see amountsOf()
+ * @property {Float32Array} own       for every color of the picture its three amounts of light, see amountsOf()
  * @property {Float32Array} possible  the same for everything that can be stored
- * @property {Float32Array} counts    for every colour of the picture how differences count, see countsOf()
+ * @property {Float32Array} counts    for every color of the picture how differences count, see countsOf()
  * @property {number[]} amounts       how light is split into the three amounts, see spaces.js
- * @property {(stored: number, id: number) => boolean} fits  whether a pixel with this colour may be stored like this
+ * @property {(stored: number, id: number) => boolean} fits  whether a pixel with this color may be stored like this
  * @property {(stored: number, id: number) => number} alone
- *   how much a pixel stands out on its own if a colour of the picture is stored like this
+ *   how much a pixel stands out on its own if a color of the picture is stored like this
  * @property {(id: number, now: number, seen: (stored: number) => number, itself: number) => number} best
- *   what to store for a colour of the picture instead of what is stored now. The sum of what is seen together with the
- *   neighbours and `itself` times what is seen alone has to become as small as possible.
+ *   what to store for a color of the picture instead of what is stored now. The sum of what is seen together with the
+ *   neighbors and `itself` times what is seen alone has to become as small as possible.
  */
 
 /** The entries of a palette. What is opaque stays opaque, and only partners are mixed, see partners.js. */
 function entriesToChoose(picture, palette, space) {
-  const { colours, nearestOf } = picture;
+  const { colors, nearestOf } = picture;
   const { points: entries, count, order, gaps, size, partners, isCoarse } = palette;
   const points = pointsOf(picture, space);
-  const own = amountsOf(space, colours);
+  const own = amountsOf(space, colors);
   const squared = (entry, id) => {
     const e = entry * 4, o = id * 4;
     const d0 = entries[e] - points[o], d1 = entries[e + 1] - points[o + 1];
@@ -68,7 +68,7 @@ function entriesToChoose(picture, palette, space) {
   const fits = (entry, id) => partners[nearestOf[id] * count + entry] === 1;
   return {
     own,
-    possible: amountsOf(space, palette.colours),
+    possible: amountsOf(space, palette.colors),
     counts: countsOf(space, own),
     amounts: space.amounts,
     fits,
@@ -100,10 +100,10 @@ function entriesToChoose(picture, palette, space) {
 /** All 16-bit values as points and as amounts of light, for the parts that follow. */
 let lastValues = {};
 
-/** The colours of a 16-bit display. The opacity is stored on its own there, so it doesn't matter. */
+/** The colors of a 16-bit display. The opacity is stored on its own there, so it doesn't matter. */
 function valuesToChoose(picture, rounding, space) {
-  const { colours } = picture;
-  const own = amountsOf(space, colours);
+  const { colors } = picture;
+  const own = amountsOf(space, colors);
   const pointsFor = (list) => {
     const points = new Float32Array(list.length);
     for (let o = 0; o < list.length; o += 4) space.point(list[o], list[o + 1], list[o + 2], 1, points, o);
@@ -111,10 +111,10 @@ function valuesToChoose(picture, rounding, space) {
   };
   const name = `${rounding} ${space.name}`;
   if (lastValues.name !== name) {
-    const possible = coloursOf16Bits(rounding);
+    const possible = colorsOf16Bits(rounding);
     lastValues = { name, all: pointsFor(possible), possible: amountsOf(space, possible) };
   }
-  const { all, possible } = lastValues, points = pointsFor(colours);
+  const { all, possible } = lastValues, points = pointsFor(colors);
   const alone = (value, id) => {
     const v = value * 4, o = id * 4;
     const d0 = all[v] - points[o], d1 = all[v + 1] - points[o + 1], d2 = all[v + 2] - points[o + 2];
@@ -192,13 +192,13 @@ export function* reconsider(picture, possible, space, strength, share, stored, i
 /** What can be stored for the pixels of a part, or of a whole picture. */
 const choiceFor = (picture, space) => (picture.palette ? entriesToChoose(picture, picture.palette, space) : valuesToChoose(picture, picture.rounding, space));
 
-/** Makes parts of a picture: some rows with a few more around them. If they are sent away, they only have their own colours. */
-function cutter({ width, height, count, ids, colours, fractions, glass, known }, { palette, rounding }, settings) {
-  const places = new Uint32Array(count); // of the colours in a part, from 1 on
-  const sent = palette && (({ colours: entries, count: size, points, partners, isCoarse, searches: { opaque } }) => ({
-    colours: entries, count: size, points, partners, isCoarse, order: opaque.order, gaps: opaque.gaps, size: opaque.size,
+/** Makes parts of a picture: some rows with a few more around them. If they are sent away, they only have their own colors. */
+function cutter({ width, height, count, ids, colors, fractions, glass, known }, { palette, rounding }, settings) {
+  const places = new Uint32Array(count); // of the colors in a part, from 1 on
+  const sent = palette && (({ colors: entries, count: size, points, partners, isCoarse, searches: { opaque } }) => ({
+    colors: entries, count: size, points, partners, isCoarse, order: opaque.order, gaps: opaque.gaps, size: opaque.size,
   }))(palette);
-  const whole = { count, colours, nearestOf: palette?.nearestOf, palette: sent, rounding, known, choice: null };
+  const whole = { count, colors, nearestOf: palette?.nearestOf, palette: sent, rounding, known, choice: null };
   return (stored, from, to, isHere) => {
     const top = Math.max(0, from - REACH), bottom = Math.min(height, to + REACH);
     const start = top * width, end = bottom * width;
@@ -221,15 +221,15 @@ function cutter({ width, height, count, ids, colours, fractions, glass, known },
       if (places[id] === 0) places[id] = used.push(id);
       own[p - start] = places[id] - 1;
     }
-    const ownColours = new Uint8Array(used.length * 4);
+    const ownColors = new Uint8Array(used.length * 4);
     used.forEach((id, i) => {
       places[id] = 0; // for the next part
-      ownColours.set(colours.subarray(id * 4, id * 4 + 4), i * 4);
+      ownColors.set(colors.subarray(id * 4, id * 4 + 4), i * 4);
     });
     return {
       ...rows,
       count: used.length,
-      colours: ownColours,
+      colors: ownColors,
       nearestOf: palette && Uint8Array.from(used, (id) => palette.nearestOf[id]),
       ids: own,
       strength: settings.strength.slice(start, end),
@@ -268,7 +268,7 @@ export function* lookAgain(part) {
   });
   const itselfOf = (p) => (isGlass(part, p) ? 0 : itselves[strength[p]]);
 
-  /** Give a pixel the best colour. */
+  /** Give a pixel the best color. */
   const choose = (p, at, itself) => {
     const id = ids[p], now = stored[p];
     for (let i = 0; i < 3; i++) need[i] = possible[now * 3 + i] - errors[at * 3 + i] / CENTRE;
@@ -364,7 +364,7 @@ const STEPS = Float64Array.from({ length: 256 }, (_, value) => {
  * up for pixels that one can see through: they look different on every ground.
  */
 function blur(errors, part, { own, possible, amounts }, stored, top, bottom) {
-  const { width, height, ids, colours, fractions } = part;
+  const { width, height, ids, colors, fractions } = part;
   errors.fill(0);
   const line = new Float32Array((width + 2 * REACH) * 3);
   const narrow = new Float32Array(width * 3);
@@ -380,9 +380,9 @@ function blur(errors, part, { own, possible, amounts }, stored, top, bottom) {
       line[l + 2] = possible[t + 2] - own[o + 2];
       if (!fractions) continue;
       const c = ids[p] * 4;
-      const red = fractions[p * 3] / PARTS * STEPS[colours[c]];
-      const green = fractions[p * 3 + 1] / PARTS * STEPS[colours[c + 1]];
-      const blue = fractions[p * 3 + 2] / PARTS * STEPS[colours[c + 2]];
+      const red = fractions[p * 3] / PARTS * STEPS[colors[c]];
+      const green = fractions[p * 3 + 1] / PARTS * STEPS[colors[c + 1]];
+      const blue = fractions[p * 3 + 2] / PARTS * STEPS[colors[c + 2]];
       for (let i = 0; i < 3; i++) line[l + i] -= amounts[i * 3] * red + amounts[i * 3 + 1] * green + amounts[i * 3 + 2] * blue;
     }
     narrow.fill(0);

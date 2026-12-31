@@ -116,17 +116,17 @@ function weightsFor(size, start, length, wanted) {
   const scale = length / wanted; // old pixels for each new one
   const spread = Math.max(1, scale);
   return Array.from({ length: wanted }, (_, i) => {
-    const centre = start + (i + 0.5) * scale;
-    const from = Math.max(0, Math.ceil(centre - REACH * spread - 0.5));
-    const end = Math.min(size, Math.floor(centre + REACH * spread + 0.5));
+    const center = start + (i + 0.5) * scale;
+    const from = Math.max(0, Math.ceil(center - REACH * spread - 0.5));
+    const end = Math.min(size, Math.floor(center + REACH * spread + 0.5));
     const weights = new Float32Array(Math.max(1, end - from));
     let sum = 0;
-    for (let k = 0; k < weights.length; k++) sum += weights[k] = lanczos((from + k + 0.5 - centre) / spread);
+    for (let k = 0; k < weights.length; k++) sum += weights[k] = lanczos((from + k + 0.5 - center) / spread);
     for (let k = 0; k < weights.length; k++) weights[k] /= sum;
     return {
       from, weights,
-      first: Math.max(0, Math.floor(centre - spread / 2 - 0.5) - from),
-      last: Math.min(weights.length - 1, Math.ceil(centre + spread / 2 - 0.5) - from),
+      first: Math.max(0, Math.floor(center - spread / 2 - 0.5) - from),
+      last: Math.min(weights.length - 1, Math.ceil(center + spread / 2 - 0.5) - from),
     };
   });
 }

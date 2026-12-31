@@ -8,9 +8,9 @@ import { DEPTH_NAMES, WAYS, depthFor, rowsFor, stencilIn, wayOf } from './format
 import { FILES, LIMITS, START, isFor16Bits, isForDisplay, orderOf } from './order.js';
 import { size } from './words.js';
 
-const STORE = 'image-reducer-settings';
+const STORE = 'image-indexer-settings';
 
-/** Places of the slider for the colours. Small numbers are closer together, because each one makes a difference there. */
+/** Places of the slider for the colors. Small numbers are closer together, because each one makes a difference there. */
 const STOPS = [2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256];
 
 const SIZES = [
@@ -32,12 +32,12 @@ const PRESETS = {
 
 /** What can be stored for the settings that aren't in a list or a number on the page. */
 const CHOICES = {
-  kind: ['exact', 'palette', 'display'], colourDepth: DEPTH_NAMES, made: Object.keys(FILES), depth: ['16', '24'], way: Object.keys(WAYS), stencil: STENCILS,
+  kind: ['exact', 'palette', 'display'], colorDepth: DEPTH_NAMES, made: Object.keys(FILES), depth: ['16', '24'], way: Object.keys(WAYS), stencil: STENCILS,
   file: ['source', 'binary'], fit: ['inside', 'cover'],
 };
 
 /** Numbers that somebody can type. */
-const TYPED = { 'colours-number': 'colours', width: 'width', height: 'height' };
+const TYPED = { 'colors-number': 'colors', width: 'width', height: 'height' };
 
 /** So many milliseconds after its last step, a control counts as let go, even if nobody says so. */
 const REST = 700;
@@ -78,7 +78,7 @@ export class Settings {
       list.append(group);
     }
     list.append(new Option('My own size', 'custom'));
-    Object.assign($('colours'), { min: 0, max: STOPS.length - 1, step: 1 });
+    Object.assign($('colors'), { min: 0, max: STOPS.length - 1, step: 1 });
   }
 
   /**
@@ -138,7 +138,7 @@ export class Settings {
       return;
     }
     if (name === 'preset') Object.assign(now, PRESETS[value]);
-    else if (id === 'colours') now.colours = STOPS[Number(value)];
+    else if (id === 'colors') now.colors = STOPS[Number(value)];
     else if (id in TYPED) {
       const number = Math.min(Math.round(Number(value)), Number(control.max));
       if (!(number >= Number(control.min))) return; // still typing
@@ -159,12 +159,12 @@ export class Settings {
     const mark = (name, value) => { for (const radio of form.elements[name]) radio.checked = radio.value === value; };
     mark('scope', now === this.common ? 'all' : 'one');
     mark('preset', this.preset());
-    for (const name of ['colourDepth', 'depth', 'file', 'fit']) mark(name, now[name]);
+    for (const name of ['colorDepth', 'depth', 'file', 'fit']) mark(name, now[name]);
     for (const name of ['filled', 'swapped']) $(name).checked = now[name];
     const set = (id, value) => { if ($(id) !== used) $(id).value = value; };
-    set('colours', STOPS.reduce((best, stop, i) => (Math.abs(stop - now.colours) < Math.abs(STOPS[best] - now.colours) ? i : best), 0));
-    set('colours-number', now.colours);
-    $('colours').setAttribute('aria-valuetext', `${now.colours} colours`);
+    set('colors', STOPS.reduce((best, stop, i) => (Math.abs(stop - now.colors) < Math.abs(STOPS[best] - now.colors) ? i : best), 0));
+    set('colors-number', now.colors);
+    $('colors').setAttribute('aria-valuetext', `${now.colors} colors`);
     for (const id of ['strength', 'size', 'width', 'height', 'ground', 'dither', 'space', 'rounding', 'level']) set(id, now[id]);
     $('strength-shown').value = now.strength === 0 ? 'off' : `${now.strength}%`;
     this.showDepths();
@@ -173,10 +173,10 @@ export class Settings {
     this.showParts();
   }
 
-  /** The formats for the colours of a PNG file. They have other names if the picture is transparent. */
+  /** The formats for the colors of a PNG file. They have other names if the picture is transparent. */
   showDepths() {
     for (const label of $('depths').children) label.querySelector('span').textContent = depthFor(label.querySelector('input').value, this.picture).name;
-    $('depth-text').textContent = depthFor(this.now.colourDepth, this.picture).text;
+    $('depth-text').textContent = depthFor(this.now.colorDepth, this.picture).text;
   }
 
   /** What a stencil is made of. There has to be something transparent, or its alpha channel is no choice. */
@@ -248,10 +248,10 @@ export class Settings {
 
   /** What to try if the result is larger than the original. */
   advice() {
-    return `The original file is smaller. ${this.now.kind === 'exact' ? '“Indexed”' : '“Lossless” or fewer colours'} may do better.`;
+    return `The original file is smaller. ${this.now.kind === 'exact' ? '“Indexed”' : '“Lossless” or fewer colors'} may do better.`;
   }
 
-  /** LVGL has a swapped format only for pixels with their own colour, and only without opacity. */
+  /** LVGL has a swapped format only for pixels with their own color, and only without opacity. */
   canSwap() {
     const { now, picture } = this;
     return now.made === 'own' || (now.made === 'lvgl' && WAYS[wayOf(now)].mode === 'rgb565' && !picture?.transparent);
@@ -278,15 +278,16 @@ export class Settings {
   restore() {
     let old = null;
     try {
-      old = JSON.parse(localStorage.getItem(STORE));
+      old = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('image-reducer-settings')); // the name of 1.0.0
     } catch { /* nothing usable is stored */ }
     if (!old || typeof old !== 'object') return;
+    for (const [before, now] of [['colours', 'colors'], ['colourDepth', 'colorDepth']]) old[now] ??= old[before]; // their names in 1.0.0
     const allowed = (key, value) => {
       if (typeof value !== typeof START[key]) return false;
       if (key in CHOICES) return CHOICES[key].includes(value);
       if (key === 'ground') return /^#[\da-f]{6}$/i.test(value);
       if (typeof value === 'boolean') return true;
-      const control = $(key === 'colours' ? 'colours-number' : key);
+      const control = $(key === 'colors' ? 'colors-number' : key);
       if (typeof value === 'string') return [...control.options].some((option) => option.value === value);
       return Number.isInteger(value) && value >= Number(control.min) && value <= Number(control.max);
     };

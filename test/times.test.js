@@ -14,11 +14,11 @@ test('shares follow each other from 0 to 1, as long as the times', () => {
 
 test('the time grows with the picture, and gets shorter with more hands', () => {
   const time = (pixels, settings, hands) => sumOf(timesOf(pixels, checked(settings), hands));
-  assert.ok(time(8e6, { colours: 18 }) > time(1e6, { colours: 18 }) + 3000);
-  assert.ok(time(8e6, { colours: 256 }) > time(8e6, { colours: 18 }));
-  assert.ok(time(8e6, { colours: 18 }, 8) < time(8e6, { colours: 18 }) * 0.7);
-  assert.ok(time(8e6, { colours: 18, isQuick: true }) < time(8e6, { colours: 18 }) * 0.4);
-  for (const settings of [{ mode: 'exact' }, { mode: 'grey' }, { mode: 'opacity' }, { mode: 'rgb565' }, { dither: 'none' }, { strength: 0 }]) {
+  assert.ok(time(8e6, { colors: 18 }) > time(1e6, { colors: 18 }) + 3000);
+  assert.ok(time(8e6, { colors: 256 }) > time(8e6, { colors: 18 }));
+  assert.ok(time(8e6, { colors: 18 }, 8) < time(8e6, { colors: 18 }) * 0.7);
+  assert.ok(time(8e6, { colors: 18, isQuick: true }) < time(8e6, { colors: 18 }) * 0.4);
+  for (const settings of [{ mode: 'exact' }, { mode: 'gray' }, { mode: 'opacity' }, { mode: 'rgb565' }, { dither: 'none' }, { strength: 0 }]) {
     assert.ok(time(1e6, settings) > 0 && Number.isFinite(time(1e6, settings)), JSON.stringify(settings));
   }
 });

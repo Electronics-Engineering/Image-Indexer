@@ -10,7 +10,7 @@ import { pixelsOf, reduce } from '../site/reducer/reduce.js';
 import { RGB565, ROUNDINGS, levelsFor } from '../site/reducer/depths.js';
 import { binaryFrom, headerFrom, pixelValues } from '../site/files/display.js';
 import { lvglBinaryFrom, lvglFormat, lvglHeaderFrom, lvglMemory, lvglSourceFrom } from '../site/files/lvgl.js';
-import { greyRamp, logo, painted, photo } from './pictures.js';
+import { grayRamp, logo, painted, photo } from './pictures.js';
 
 /** Reduced without looking for the best palette, which only matters where a test asks for it. */
 const reduced = ({ rgba, width, height }, settings) => finish(reduce(finish(pictureFrom(rgba, width, height)), { isQuick: true, ...settings }));
@@ -20,9 +20,9 @@ function shownBy({ values }, list) {
   return Array.from(list, (value) => [values[0][value >> 11], values[1][(value >> 5) & 63], values[2][value & 31], 255]).flat();
 }
 
-test('16-bit pixels are the colours of the picture, with every rounding and byte order', () => {
+test('16-bit pixels are the colors of the picture, with every rounding and byte order', () => {
   for (const rounding of Object.keys(ROUNDINGS)) {
-    for (const settings of [{ mode: 'rgb565', rounding }, { colours: 32, depth: RGB565, rounding }]) {
+    for (const settings of [{ mode: 'rgb565', rounding }, { colors: 32, depth: RGB565, rounding }]) {
       const result = reduced(photo(40, 30), settings);
       const values = pixelValues(result, { rounding });
       assert.deepEqual(shownBy(levelsFor(RGB565, rounding), values), [...pixelsOf(result)]);
@@ -33,15 +33,15 @@ test('16-bit pixels are the colours of the picture, with every rounding and byte
 });
 
 /** Reads the plain binary file of a picture with a palette the way firmware would. */
-function readIndexed(bytes, width, height, bits, sizeOfColour, colourAt) {
-  const start = sizeOfColour << bits, stride = Math.ceil(width * bits / 8);
+function readIndexed(bytes, width, height, bits, sizeOfColor, colorAt) {
+  const start = sizeOfColor << bits, stride = Math.ceil(width * bits / 8);
   assert.equal(bytes.length, start + stride * height);
   const pixels = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const byte = bytes[start + y * stride + ((x * bits) >> 3)];
       const entry = (byte >> (8 - bits - ((x * bits) & 7))) & ((1 << bits) - 1);
-      pixels.push(...colourAt(bytes.subarray(entry * sizeOfColour, (entry + 1) * sizeOfColour)));
+      pixels.push(...colorAt(bytes.subarray(entry * sizeOfColor, (entry + 1) * sizeOfColor)));
     }
   }
   return pixels;
@@ -49,8 +49,8 @@ function readIndexed(bytes, width, height, bits, sizeOfColour, colourAt) {
 
 test('the binary file has the palette first, then rows that begin with a new byte', () => {
   const levels = levelsFor(RGB565, 'replicate');
-  for (const [colours, bits] of [[2, 1], [3, 2], [11, 4], [200, 8]]) {
-    const result = reduced(photo(37, 11), { colours, depth: RGB565 });
+  for (const [colors, bits] of [[2, 1], [3, 2], [11, 4], [200, 8]]) {
+    const result = reduced(photo(37, 11), { colors, depth: RGB565 });
     for (const swapped of [false, true]) {
       const pixels = readIndexed(binaryFrom(result, { swapped }), 37, 11, bits, 2,
         ([a, b]) => shownBy(levels, [swapped ? (a << 8) | b : (b << 8) | a]));
@@ -76,8 +76,8 @@ test('LVGL files have the header and the bytes that LVGL 9 expects', () => {
   assert.deepEqual(head(soft), [0x19, 0x14, 0, 24, 24, 48, 0], 'with opacity there is only one byte order');
   assert.deepEqual([...soft.subarray(12 + 48 * 24)], [...logo(24).rgba.filter((_, i) => i % 4 === 3)], 'opacities at the end');
 
-  for (const [colours, format, bits] of [[2, 0x07, 1], [4, 0x08, 2], [16, 0x09, 4], [100, 0x0a, 8]]) {
-    const result = reduced(logo(25), { colours });
+  for (const [colors, format, bits] of [[2, 0x07, 1], [4, 0x08, 2], [16, 0x09, 4], [100, 0x0a, 8]]) {
+    const result = reduced(logo(25), { colors });
     const bytes = lvglBinaryFrom(result);
     assert.deepEqual(head(bytes), [0x19, format, 0, 25, 25, Math.ceil(25 * bits / 8), 0]);
     const pixels = readIndexed(bytes.subarray(12), 25, 25, bits, 4, ([b, g, r, a]) => [r, g, b, a]);
@@ -91,11 +91,11 @@ test('LVGL files have the header and the bytes that LVGL 9 expects', () => {
 
 test('LVGL pictures without a palette have the bytes of each pixel in the order that LVGL expects', () => {
   const pixelsIn = (file, bytes) => Array.from({ length: (file.length - 12) / bytes }, (_, p) => [...file.subarray(12 + p * bytes, 12 + (p + 1) * bytes)]);
-  const colours = (result) => { const pixels = pixelsOf(result); return Array.from({ length: pixels.length / 4 }, (_, p) => [...pixels.subarray(p * 4, p * 4 + 4)]); };
+  const colors = (result) => { const pixels = pixelsOf(result); return Array.from({ length: pixels.length / 4 }, (_, p) => [...pixels.subarray(p * 4, p * 4 + 4)]); };
   const soft = logo(24), plain = photo(24, 24);
   for (const [picture, settings, number, bytes, back] of [
-    [plain, { mode: 'grey' }, 0x06, 1, ([grey]) => [grey, grey, grey, 255]],
-    [soft, { mode: 'grey' }, 0x15, 2, ([grey, opacity]) => (opacity ? [grey, grey, grey, opacity] : null)],
+    [plain, { mode: 'gray' }, 0x06, 1, ([gray]) => [gray, gray, gray, 255]],
+    [soft, { mode: 'gray' }, 0x15, 2, ([gray, opacity]) => (opacity ? [gray, gray, gray, opacity] : null)],
     [plain, { mode: 'exact' }, 0x0f, 3, ([b, g, r]) => [r, g, b, 255]],
     [soft, { mode: 'exact' }, 0x10, 4, ([b, g, r, a]) => [r, g, b, a]],
   ]) {
@@ -103,21 +103,21 @@ test('LVGL pictures without a palette have the bytes of each pixel in the order 
     const file = lvglBinaryFrom(result);
     const view = new DataView(file.buffer);
     assert.deepEqual([file[1], view.getUint16(8, true)], [number, 24 * bytes]);
-    const expected = colours(result);
+    const expected = colors(result);
     pixelsIn(file, bytes).map(back).forEach((pixel, p) => { if (pixel) assert.deepEqual(pixel, expected[p]); else assert.equal(expected[p][3], 0); });
   }
   const only = lvglBinaryFrom(reduced(soft, { mode: 'opacity' }));
   assert.equal(only[1], 0x0e);
   assert.deepEqual([...only.subarray(12)], [...soft.rgba.filter((_, i) => i % 4 === 3)]);
 
-  const onDisplay = reduced(greyRamp(60, 8), { mode: 'grey', depth: RGB565 });
+  const onDisplay = reduced(grayRamp(60, 8), { mode: 'gray', depth: RGB565 });
   const { values } = levelsFor(RGB565, 'replicate');
   const drawn = [...lvglBinaryFrom(onDisplay).subarray(12)].map((v) => [values[0][v >> 3], values[1][v >> 2], values[2][v >> 3], 255]);
-  assert.deepEqual(drawn, colours(onDisplay), 'a 16-bit display shows what the page has shown');
+  assert.deepEqual(drawn, colors(onDisplay), 'a 16-bit display shows what the page has shown');
 });
 
 test('a picture gets the format that was chosen for it, also if a smaller one would do', () => {
-  const four = reduced(photo(31, 9), { colours: 4, depth: RGB565 });
+  const four = reduced(photo(31, 9), { colors: 4, depth: RGB565 });
   for (const [bits, number] of [[2, 0x08], [4, 0x09], [8, 0x0a]]) {
     const file = lvglBinaryFrom(four, { bits });
     assert.equal(file[1], number);
@@ -127,15 +127,15 @@ test('a picture gets the format that was chosen for it, also if a smaller one wo
     assert.deepEqual(readIndexed(binaryFrom(four, { bits }), 31, 9, bits, 2, ([a, b]) => shownBy(levels, [(b << 8) | a])), [...pixelsOf(four)]);
     assert.match(headerFrom(four, 'four', { bits }), new RegExp(`FOUR_BITS +${bits}U`));
   }
-  for (const write of [lvglBinaryFrom, binaryFrom]) assert.throws(() => write(four, { bits: 1 }), /4 colours don't fit into 1 bits/);
+  for (const write of [lvglBinaryFrom, binaryFrom]) assert.throws(() => write(four, { bits: 1 }), /4 colors don't fit into 1 bits/);
 });
 
 test('the name and the memory of an LVGL format are known before the file is written', () => {
   for (const [picture, transparent] of [[photo(33, 7), false], [logo(23), true]]) {
-    for (const settings of [{ colours: 2 }, { colours: 16 }, { mode: 'grey' }, { mode: 'opacity' }, { mode: 'rgb565' }, { mode: 'exact' }]) {
+    for (const settings of [{ colors: 2 }, { colors: 16 }, { mode: 'gray' }, { mode: 'opacity' }, { mode: 'rgb565' }, { mode: 'exact' }]) {
       for (const swapped of [false, true]) {
         const result = reduced(picture, settings);
-        const format = lvglFormat(result.mode, { bits: settings.colours === 2 ? 1 : 4, transparent, swapped });
+        const format = lvglFormat(result.mode, { bits: settings.colors === 2 ? 1 : 4, transparent, swapped });
         const file = lvglBinaryFrom(result, { swapped });
         assert.equal(file.length - 12, lvglMemory(format, result.width, result.height), format);
         assert.match(lvglSourceFrom(result, 'x', { swapped }), new RegExp(`\\.cf = LV_COLOR_FORMAT_${format},`));
@@ -143,14 +143,14 @@ test('the name and the memory of an LVGL format are known before the file is wri
     }
   }
   const hint = (picture) => lvglSourceFrom(reduced(picture, { mode: 'opacity' }), 'x').match(/lv_obj_set_style_image_recolor\(image, lv_color_hex\((0x[\dA-F]{6})\), 0\);/)[1];
-  assert.equal(hint(painted(9, 9, (x) => [4, 106, 69, x * 30])), '0x046A45', 'the colour that it had');
+  assert.equal(hint(painted(9, 9, (x) => [4, 106, 69, x * 30])), '0x046A45', 'the color that it had');
   assert.equal(hint(logo(20)), '0xFFFFFF', 'it had several, so this is an example');
 });
 
 const compiler = ['cc', 'gcc', 'clang'].find((name) => spawnSync(name, ['--version']).status === 0);
 
 test('C files compile without a warning, and firmware reads the right pixels from them', { skip: !compiler && 'no C compiler here' }, () => {
-  const folder = mkdtempSync(join(tmpdir(), 'image-reducer-'));
+  const folder = mkdtempSync(join(tmpdir(), 'image-indexer-'));
   try {
     // Only what the files need of LVGL 9
     writeFileSync(join(folder, 'lvgl.h'), `#include <stdint.h>
@@ -175,7 +175,7 @@ int main(void) { for (unsigned i = 0; i < FULL_WIDTH * FULL_HEIGHT; i++) printf(
 `).toString().trim().split(' ').map(Number);
     assert.deepEqual(values, [...direct.stored]);
 
-    const small = reduced(photo(33, 17), { colours: 13, depth: RGB565 });
+    const small = reduced(photo(33, 17), { colors: 13, depth: RGB565 });
     writeFileSync(join(folder, 'small.h'), headerFrom(small, 'small'));
     const entries = run('indexed', `#include <stdio.h>
 #include "small.h"
@@ -190,8 +190,8 @@ int main(void) {
     assert.deepEqual(entries, [...pixelValues(small)]);
 
     for (const [picture, settings] of [
-      [photo(33, 17), { mode: 'rgb565' }], [logo(20), { mode: 'rgb565' }], [logo(21), { colours: 4 }],
-      [photo(30, 9), { mode: 'grey', depth: RGB565 }], [logo(19), { mode: 'opacity' }],
+      [photo(33, 17), { mode: 'rgb565' }], [logo(20), { mode: 'rgb565' }], [logo(21), { colors: 4 }],
+      [photo(30, 9), { mode: 'gray', depth: RGB565 }], [logo(19), { mode: 'opacity' }],
     ]) {
       const result = reduced(picture, settings);
       writeFileSync(join(folder, 'my_icon.c'), lvglSourceFrom(result, 'my_icon'));
@@ -205,7 +205,7 @@ int main(void) { fwrite(&my_icon.header, 1, sizeof my_icon.header, stdout); fwri
 
     // One header for several pictures, included twice
     const pictures = [['one', photo(33, 17)], ['another_one', logo(20)]];
-    for (const [name, picture] of pictures) writeFileSync(join(folder, `${name}.c`), lvglSourceFrom(reduced(picture, { colours: 4 }), name));
+    for (const [name, picture] of pictures) writeFileSync(join(folder, `${name}.c`), lvglSourceFrom(reduced(picture, { colors: 4 }), name));
     writeFileSync(join(folder, 'images.h'), lvglHeaderFrom(pictures.map(([variable]) => ({ variable, about: 'I2' })), 'images'));
     assert.equal(run('several', `#include <stdio.h>
 #include "images.h"

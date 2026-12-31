@@ -13,20 +13,20 @@ export function chance(seed = 1) {
   return { next, whole, pick: (list) => list[whole(0, list.length - 1)] };
 }
 
-/** A picture from a function that gives the colour of each pixel, with or without opacity. */
-export function painted(width, height, colourAt) {
+/** A picture from a function that gives the color of each pixel, with or without opacity. */
+export function painted(width, height, colorAt) {
   const rgba = new Uint8Array(width * height * 4).fill(255);
-  for (let y = 0, o = 0; y < height; y++) for (let x = 0; x < width; x++, o += 4) rgba.set(colourAt(x, y), o);
+  for (let y = 0, o = 0; y < height; y++) for (let x = 0; x < width; x++, o += 4) rgba.set(colorAt(x, y), o);
   return { rgba, width, height };
 }
 
 /** From black on the left to white on the right. */
-export const greyRamp = (width = 256, height = 64) => painted(width, height, (x) => {
+export const grayRamp = (width = 256, height = 64) => painted(width, height, (x) => {
   const value = Math.round(x * 255 / (width - 1));
   return [value, value, value];
 });
 
-/** An oscilloscope screen: an even background, a grid, and two thin bright traces. Four colours in all. */
+/** An oscilloscope screen: an even background, a grid, and two thin bright traces. Four colors in all. */
 export const scopeScreen = (width = 400, height = 240) => painted(width, height, (x, y) => {
   const first = height / 2 - height * 0.3 * Math.sin(x / width * Math.PI * 6);
   const second = height / 2 + height * 0.2 * Math.sin(x / width * Math.PI * 3 + 1);
@@ -35,15 +35,15 @@ export const scopeScreen = (width = 400, height = 240) => painted(width, height,
   return x % 40 === 0 || y % 30 === 0 ? [18, 61, 31] : [8, 17, 12];
 });
 
-/** A bright sun with a little grain in a sky that changes slowly. Its own colour is far from all others. */
+/** A bright sun with a little grain in a sky that changes slowly. Its own color is far from all others. */
 export function sun(width = 300, height = 200, seed = 11) {
   const { next } = chance(seed);
-  const centre = [width * 0.64, height * 0.5], radius = height * 0.16;
-  const inside = (x, y) => Math.hypot(x - centre[0], y - centre[1]) < radius;
+  const center = [width * 0.64, height * 0.5], radius = height * 0.16;
+  const inside = (x, y) => Math.hypot(x - center[0], y - center[1]) < radius;
   const picture = painted(width, height, (x, y) => {
     const grain = (next() + next() - 1) * 5;
     if (inside(x, y)) return [255, 246, 210].map((value) => Math.max(0, Math.min(255, Math.round(value + grain))));
-    const down = y / height, glow = Math.max(0, 1 - Math.hypot(x - centre[0], y - centre[1]) / height);
+    const down = y / height, glow = Math.max(0, 1 - Math.hypot(x - center[0], y - center[1]) / height);
     return [[20, 235], [90, 200], [80, 120]].map(([top, bottom]) => Math.min(255, Math.round(top + (bottom - top) * down + 45 * glow + grain)));
   });
   return { ...picture, inside };
@@ -87,19 +87,19 @@ export function photo(width = 160, height = 120, seed = 1) {
   ].map(Math.floor));
 }
 
-/** Any small picture at all: noise, ramps, few colours, colours that are close together, with and without opacity. */
+/** Any small picture at all: noise, ramps, few colors, colors that are close together, with and without opacity. */
 export function anything({ next, whole, pick }) {
   const width = whole(1, 40), height = whole(1, 40);
   const byte = () => whole(0, 255);
-  const colours = Array.from({ length: whole(1, 40) }, () => [byte(), byte(), byte()]);
-  const near = (colour, by) => colour.map((value) => Math.max(0, Math.min(255, value + whole(-by, by))));
+  const colors = Array.from({ length: whole(1, 40) }, () => [byte(), byte(), byte()]);
+  const near = (color, by) => color.map((value) => Math.max(0, Math.min(255, value + whole(-by, by))));
   const kinds = [
     () => [byte(), byte(), byte()],
     (x, y) => Array(3).fill(Math.round((x + y) * 255 / Math.max(1, width + height - 2))),
-    () => pick(colours),
-    () => near(pick(colours), 6),
-    () => near(colours[0], 2),
-    (x) => colours[(x >> 3) % colours.length],
+    () => pick(colors),
+    () => near(pick(colors), 6),
+    () => near(colors[0], 2),
+    (x) => colors[(x >> 3) % colors.length],
   ];
   const kind = pick(kinds);
   const clear = pick([0, 0, 0.3, 1]); // share of pixels that aren't opaque

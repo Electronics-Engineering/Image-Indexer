@@ -40,7 +40,7 @@ test('links show the preview picture', () => {
 });
 
 test('the page has no way to any server', () => {
-  for (const page of ['index.html', 'licences.html']) {
+  for (const page of ['index.html', 'licenses.html']) {
     const text = read('site', page);
     const rules = text.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)?.[1] ?? '';
     assert.match(rules, /default-src 'none'/, page);

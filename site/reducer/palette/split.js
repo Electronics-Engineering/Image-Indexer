@@ -1,11 +1,11 @@
 /**
- * A first palette: all colours start in one box, and the box where a cut helps most is cut in two, until there are
- * enough boxes. Every box gives one entry, its average colour.
+ * A first palette: all colors start in one box, and the box where a cut helps most is cut in two, until there are
+ * enough boxes. Every box gives one entry, its average color.
  *
- * What counts is how far colours are from their entry, not how many pixels there are. So a thin bright line on a large
+ * What counts is how far colors are from their entry, not how many pixels there are. So a thin bright line on a large
  * dark screen gets its entry early.
  *
- * Opaque colours never share a box with others, because an average of both would make them a little transparent.
+ * Opaque colors never share a box with others, because an average of both would make them a little transparent.
  */
 
 import { Cutter } from './cut.js';
@@ -13,9 +13,9 @@ import { Cutter } from './cut.js';
 /**
  * @param {import('./groups.js').Groups} groups
  * @param {number} wanted  entries, at least 1
- * @param {boolean} clear  whether the palette has an entry without any colour besides
+ * @param {boolean} clear  whether the palette has an entry without any color besides
  * @returns {{ count: number, opaque: number, points: Float64Array, groups: import('./groups.js').Groups }}  From the
- *   entry `opaque` on, they are opaque. There are fewer entries than wanted if there aren't as many colours. The groups
+ *   entry `opaque` on, they are opaque. There are fewer entries than wanted if there aren't as many colors. The groups
  *   are the same ones, with those of each entry side by side, so that the memory of the computer is read in order.
  */
 export function split(groups, wanted, clear) {
@@ -24,7 +24,7 @@ export function split(groups, wanted, clear) {
   const opaque = groups.opaque < groups.count ? cutter.examine({ start: groups.opaque, end: groups.count }) : null;
   const others = groups.opaque > 0 ? cutter.examine({ start: 0, end: groups.opaque }) : null;
   const boxes = [opaque ?? others];
-  let waiting = opaque && others; // until an entry for these colours helps more than another cut
+  let waiting = opaque && others; // until an entry for these colors helps more than another cut
   const help = waiting ? helps(groups, others, opaque, clear) : 0;
   while (boxes.length < wanted) {
     let box = boxes[0];
@@ -34,7 +34,7 @@ export function split(groups, wanted, clear) {
       waiting = null;
       continue;
     }
-    if (!(box.gain > 0)) break; // every box holds a single colour
+    if (!(box.gain > 0)) break; // every box holds a single color
     const middle = cutter.cut(box);
     boxes.push(cutter.examine({ start: middle, end: box.end }));
     box.end = middle;
@@ -57,7 +57,7 @@ function inOrder({ count, opaque, points, weights }, members) {
   return sorted;
 }
 
-/** How much it helps if the colours that aren't opaque get an entry, and don't have to use an opaque one or none. */
+/** How much it helps if the colors that aren't opaque get an entry, and don't have to use an opaque one or none. */
 function helps({ points, weights }, others, opaque, clear) {
   let help = 0;
   for (let i = others.start; i < others.end; i++) {

@@ -46,7 +46,7 @@ const pngOf = ({ rgba, width, height }) => new Blob([pngFrom(finish(reduce(finis
 let lastJob = 1e6;
 const jobFor = (file, source, more = {}) => ({
   job: ++lastJob, picture: 1, file, source, box: null, format: 'png', ground: null, original: '', shown: false, isQuick: false, written: true, key: source,
-  settings: { colours: 4 }, options: { level: 'fast' }, ...more,
+  settings: { colors: 4 }, options: { level: 'fast' }, ...more,
 });
 const tell = (message) => self.onmessage({ data: message });
 
@@ -71,7 +71,7 @@ test('the original comes again if the page couldn’t take it the first time', a
   const hear = () => { for (const data of said.splice(0)) worker.onmessage({ data }); };
   const job = (box, isQuick) => ({
     picture: 1, file, source: '1', box, format: 'png', ground: [0, 0, 0], shown: true, isQuick, written: !isQuick, thumbnail: false,
-    key: JSON.stringify(box), settings: { colours: 16 }, options: { variable: 'icon', level: 'fast' },
+    key: JSON.stringify(box), settings: { colors: 16 }, options: { variable: 'icon', level: 'fast' },
   });
   const choose = async (box) => {
     work.look(job(box, true)); // a click says "input" …

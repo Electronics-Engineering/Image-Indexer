@@ -30,3 +30,5 @@ export function ask(text, yes, no = 'Cancel') {
 
 /** Only say something. */
 export const tell = (text) => ask(text, 'OK', '');
+
+$('about-open').addEventListener('click', () => $('about').showModal()); // about the page itself

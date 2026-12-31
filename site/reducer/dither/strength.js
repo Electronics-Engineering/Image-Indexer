@@ -3,17 +3,17 @@
  * and thin lines and letters lose their edges. So every pixel gets a strength of its own.
  */
 
-/** A step to the next colour of at most this size (of 255) belongs to a gradual change. */
+/** A step to the next color of at most this size (of 255) belongs to a gradual change. */
 const GRADUAL = 8;
-/** Up to this step to a neighbour a pixel is dithered fully, and from SHARP on not at all. */
+/** Up to this step to a neighbor a pixel is dithered fully, and from SHARP on not at all. */
 const SOFT = 32;
 const SHARP = 128;
 
-/** What comes first when one walks from a pixel into one direction, past all pixels of the same colour. */
+/** What comes first when one walks from a pixel into one direction, past all pixels of the same color. */
 const HARD_STEP = 0;
 const SOFT_STEP = 1;
 const BORDER = 2;
-const SAME = 3; // not known yet, the neighbour has the same colour
+const SAME = 3; // not known yet, the neighbor has the same color
 
 /**
  * @param {import('../picture.js').Picture} picture
@@ -23,9 +23,9 @@ export function* strengthOf({ width, height, ids, shown }) {
   const total = width * height;
   const looks = shown instanceof Uint8Array ? shown : Uint8Array.from(shown, Math.round);
   const ends = new Uint8Array(total); // two bits for each direction: left, up, right, down
-  const steps = new Uint8Array(total); // largest step to one of the four neighbours
+  const steps = new Uint8Array(total); // largest step to one of the four neighbors
 
-  // Each pixel is compared with its left and its upper neighbour, and both learn the result.
+  // Each pixel is compared with its left and its upper neighbor, and both learn the result.
   const compareRow = (y) => {
     for (let x = 0, p = y * width; x < width; x++, p++) {
       let left = BORDER, up = BORDER;

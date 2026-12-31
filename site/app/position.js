@@ -7,6 +7,7 @@
 const CLOSEST = 32; // pixels of the stage for each pixel of the picture
 const MARGIN = 0.96; // share of the stage that a picture fills
 const ENLARGED = 12; // small pictures are shown at most this much larger at first
+const KEPT = 0.25; // share of a large picture that can't be moved away
 
 const between = (least, value, most) => Math.max(least, Math.min(most, value));
 
@@ -61,12 +62,12 @@ export class Position {
     this.top = (this.room.height - this.height * this.zoom) / 2;
   }
 
-  /** The stage has another size. What was in its middle stays there, unless all of the picture was shown. */
+  /** The stage has another size. What was in its middle stays there, unless the picture was as large as fit() makes it. */
   resize(width, height) {
-    const { fits, room } = this;
+    const { room } = this, isWhole = this.zoom === this.fitting;
     this.room = { width, height };
     if (!this.width) return;
-    if (fits || this.zoom < this.smallest) this.fit();
+    if (isWhole || this.zoom < this.smallest) this.fit();
     else this.move((width - room.width) / 2, (height - room.height) / 2);
   }
 
@@ -86,24 +87,41 @@ export class Position {
     const y = between(this.top, from.y, this.top + this.height * old);
     this.left = x - (x - this.left) * this.zoom / old;
     this.top = y - (y - this.top) * this.zoom / old;
+    // Also if it can't get any smaller, but somebody clearly wants that. Two fingers that only move are never quite still.
+    if (this.fitting <= 1 && (this.zoom < old || zoom < old * 0.98)) this.gather(old);
     this.move(to.x - from.x, to.y - from.y);
   }
 
   /**
-   * Move the picture, but never away from the stage.
-   *
-   * A large picture always covers the place that it has when all of it is shown, so zooming out brings it back there. Of
-   * a small one, at least as much as its real size stays on the stage. Both rules hold after zooming in if they held
-   * before, because the picture then covers all that it has covered. So the pointer never loses its point.
+   * Move the picture, but never away from the stage. Of a large one, a part of what is seen when all of it is shown always
+   * stays, and of a small one at least as much as its real size. That holds after zooming in if it held before, because the
+   * picture then covers all that it has covered. So the pointer never loses its point.
    */
   move(dx, dy) {
     const { fitting, smallest, zoom, room } = this;
     const within = (from, size, space) => {
-      const least = size * smallest;
-      const start = fitting > 1 ? 0 : (space - least) / 2;
-      return between(start + least - size * zoom, from, space - start - least);
+      const least = size * smallest * (fitting > 1 ? 1 : KEPT);
+      return between(least - size * zoom, from, space - least);
     };
     this.left = within(this.left + dx, this.width, room.width);
     this.top = within(this.top + dy, this.height, room.height);
+  }
+
+  /**
+   * Lead a large picture back to the middle while it gets smaller: a little with every step, so that nothing jumps, and all
+   * the way when all of it is visible.
+   *
+   * @param {number} old  the zoom before
+   */
+  gather(old) {
+    const { fitting, zoom, room } = this;
+    const rest = zoom > fitting ? Math.log(zoom / fitting) / Math.log(old / fitting) : 0; // what is left of the way
+    const closer = (from, size, space) => {
+      const start = (space - size * fitting) / 2;
+      const home = between(space - start - size * zoom, from, start); // it covers the place that it has when all of it is shown
+      return home + (from - home) * rest;
+    };
+    this.left = closer(this.left, this.width, room.width);
+    this.top = closer(this.top, this.height, room.height);
   }
 }

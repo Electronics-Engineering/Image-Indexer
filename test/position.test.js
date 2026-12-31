@@ -95,6 +95,41 @@ test('a small picture can be anywhere on the stage, but not outside', () => {
   });
 });
 
+test('a picture can be moved even if all of it is visible, and a part always stays', () => {
+  everywhere(LARGE, (position, { about }) => {
+    const { left, top, zoom, width, height, room } = position;
+    position.move(9, -7);
+    assert.ok(Math.abs(position.left - left - 9) < 1e-6 && Math.abs(position.top - top + 7) < 1e-6, `${about}: it doesn't follow`);
+    assert.equal(position.zoom, zoom);
+    const on = (from, length, space) => Math.min(space, from + length) - Math.max(0, from);
+    for (const [dx, dy] of [[1e5, 0], [-1e5, 0], [0, 1e5], [0, -1e5]]) {
+      position.move(dx, dy);
+      assert.ok(on(position.left, width * zoom, room.width) > width * zoom * 0.25 - 1e-6, `${about}: nearly gone`);
+      assert.ok(on(position.top, height * zoom, room.height) > height * zoom * 0.25 - 1e-6, `${about}: nearly gone`);
+    }
+    position.fit();
+    assert.ok(position.fits, about);
+  });
+});
+
+test('zooming out leads a picture back to the middle without a jump', () => {
+  const { photo } = LARGE;
+  everywhere({ photo }, (position, { place, about }) => {
+    const { width: across, height: down } = position.room;
+    position.zoomTo(position.zoom * 8, { x: across / 2, y: down / 2 });
+    position.move((place().x - across / 2) * 20, (place().y - down / 2) * 20);
+    const middle = { x: across / 2, y: down / 2 };
+    for (let i = 0; i < 300 && !position.fits; i++) {
+      const { left, top, zoom } = position;
+      position.zoomTo(zoom / 1.02, middle);
+      const scale = position.zoom / zoom; // where it would be if it only got smaller
+      const jump = Math.hypot(position.left - (middle.x - (middle.x - left) * scale), position.top - (middle.y - (middle.y - top) * scale));
+      assert.ok(jump < across * 0.08, `${about}: jumps by ${jump.toFixed(0)} pixels at step ${i}`);
+    }
+    assert.ok(position.fits, `${about}: isn't in the middle`);
+  });
+});
+
 test('two fingers keep their point between them', () => {
   const { photo, wide, tall } = LARGE;
   everywhere({ photo, wide, tall }, (position, { about }) => {

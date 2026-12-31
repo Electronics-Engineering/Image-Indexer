@@ -1,0 +1,99 @@
+/* Colors, fonts and sizes of Electronics Engineering, version 1.0. Made by source/build.mjs, do not edit by hand.
+   Dark is the standard. Light follows the system, or <html data-theme="light"> sets it. */
+:root {
+  color-scheme: dark;
+  --logo-gray: #3B4148;
+  --orange: #D97757;
+  --white: #FFFFFF;
+  --ground: #121314;
+  --surface: #191A1B;
+  --raised: #202122;
+  --active: #242526;
+  --line: #2A2B2C;
+  --border: #333536;
+  --strong: #FFFFFF;
+  --text: #BFBFBF;
+  --quiet: #8C8C8C;
+  --off: #555555;
+  --blue: #4DAAFC;
+  --blue-strong: #0078D4;
+  --blue-hover: #026EC1;
+  --trace-1: #3794FF;
+  --trace-2: #0BBA78;
+  --trace-3: #BC3FBC;
+  --trace-4: #BD9900;
+  --good: #73C991;
+  --warning: #CCA700;
+  --bad: #F14C4C;
+  --code-keyword: #569CD6;
+  --code-control: #C586C0;
+  --code-function: #DCDCAA;
+  --code-type: #4EC9B0;
+  --code-variable: #9CDCFE;
+  --code-number: #B5CEA8;
+  --code-string: #CE9178;
+  --code-comment: #6A9955;
+  --font-heading: Barlow, system-ui, sans-serif;
+  --font-text: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-small: 4px;
+  --radius-control: 6px;
+  --radius-window: 12px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #FFFFFF;
+  --surface: #FAFAFD;
+  --raised: #FAFAFD;
+  --active: #EAEAEA;
+  --line: #E4E5E6;
+  --border: #D8D8D8;
+  --strong: #202020;
+  --text: #3B3B3B;
+  --quiet: #606060;
+  --off: #BBBBBB;
+  --blue: #0069CC;
+  --blue-strong: #0069CC;
+  --blue-hover: #0063C1;
+  --trace-1: #0069CC;
+  --trace-2: #107C10;
+  --trace-3: #BC05BC;
+  --trace-4: #949800;
+  --good: #587C0C;
+  --warning: #895503;
+  --bad: #AD0707;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --ground: #FFFFFF;
+    --surface: #FAFAFD;
+    --raised: #FAFAFD;
+    --active: #EAEAEA;
+    --line: #E4E5E6;
+    --border: #D8D8D8;
+    --strong: #202020;
+    --text: #3B3B3B;
+    --quiet: #606060;
+    --off: #BBBBBB;
+    --blue: #0069CC;
+    --blue-strong: #0069CC;
+    --blue-hover: #0063C1;
+    --trace-1: #0069CC;
+    --trace-2: #107C10;
+    --trace-3: #BC05BC;
+    --trace-4: #949800;
+    --good: #587C0C;
+    --warning: #895503;
+    --bad: #AD0707;
+  }
+}

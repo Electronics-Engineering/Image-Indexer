@@ -40,7 +40,7 @@ export function working({ share, left, isWriting }, what = 'Optimizing ') {
 export const some = (names) => (names.length > 6 ? `${names.slice(0, 5).join(', ')} and ${count(names.length - 5)} more` : names.join(', '));
 
 /** #046A45, or with the opacity as well: #046A4580 */
-export const hex = (colour) => `#${[...colour].map((value) => value.toString(16).toUpperCase().padStart(2, '0')).join('')}`;
+export const hex = (color) => `#${[...color].map((value) => value.toString(16).toUpperCase().padStart(2, '0')).join('')}`;
 
 /** Write a text if it is another one than before. Writing the same one again would end a selection in it. */
 export function write(element, text) {

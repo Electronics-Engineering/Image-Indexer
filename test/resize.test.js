@@ -37,7 +37,7 @@ test('thin bright lines keep their light', () => {
   assert.ok(Math.abs(light(middle) - 0.25) < 0.02, `a quarter of the light became ${light(middle).toFixed(3)}`);
 });
 
-test('no rims appear along edges: only colours between the old ones', () => {
+test('no rims appear along edges: only colors between the old ones', () => {
   const line = painted(400, 300, (x) => (x > 190 && x < 210 ? [255, 224, 0] : [30, 40, 50]));
   for (const [w, h] of [[133, 100], [57, 43], [900, 675]]) {
     const pixels = resized(line, whole(line, w, h));
@@ -75,7 +75,7 @@ test('the fractions say exactly what the rounding took away', () => {
   assert.ok(fractions.every((part) => Math.abs(part) <= PARTS / 2));
   const even = painted(40, 40, (x) => (x % 2 ? [101, 101, 101] : [100, 100, 100]));
   const half = new Int8Array(20 * 20 * 3);
-  const grey = finish(resize(even.rgba, 40, 40, { width: 20, height: 20, area: { x: 0, y: 0, width: 40, height: 40 } }, half));
+  const gray = finish(resize(even.rgba, 40, 40, { width: 20, height: 20, area: { x: 0, y: 0, width: 40, height: 40 } }, half));
   const middle = (10 * 20 + 10);
-  assert.ok(Math.abs(grey[middle * 4] + half[middle * 3] / PARTS - 100.5) < 0.05, 'between 100 and 101');
+  assert.ok(Math.abs(gray[middle * 4] + half[middle * 3] / PARTS - 100.5) < 0.05, 'between 100 and 101');
 });

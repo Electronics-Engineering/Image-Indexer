@@ -38,7 +38,7 @@ export async function open(file) {
         const { width, height, resolution } = parts;
         return { width, height, rgba, resolution, exact: parts.depth < 16, notes };
       }
-      notes.push('It has its own colour profile. The colours are converted to sRGB.');
+      notes.push('It has its own color profile. The colors are converted to sRGB.');
     } catch {
       notes.length = 0; // the browser may still be able to read it
     }

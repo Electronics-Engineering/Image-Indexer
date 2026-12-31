@@ -1,5 +1,5 @@
 /**
- * Dithering by passing on the error: what a pixel gets too bright or too dark, its neighbours make up for.
+ * Dithering by passing on the error: what a pixel gets too bright or too dark, its neighbors make up for.
  *
  * It is light that adds up on a screen. So errors are amounts of light, and the result is neither brighter nor darker
  * than the original there. This goes from pixel to pixel and never looks back, so it is only the first pass: after it,
@@ -18,7 +18,7 @@ import { amountsOf } from '../spaces.js';
 const CLOSEST = 3;
 
 /**
- * Picks an entry of a palette for one pixel after the other, each with an error added to its colour.
+ * Picks an entry of a palette for one pixel after the other, each with an error added to its color.
  */
 export class EntryChooser {
   /**
@@ -30,9 +30,9 @@ export class EntryChooser {
    */
   constructor(picture, palette, space, strength, share) {
     this.ids = picture.ids;
-    this.colours = picture.colours;
-    this.own = amountsOf(space, picture.colours);
-    this.entries = amountsOf(space, palette.colours);
+    this.colors = picture.colors;
+    this.own = amountsOf(space, picture.colors);
+    this.entries = amountsOf(space, palette.colors);
     this.limits = limitsOf(palette, this.entries);
     this.search = palette.searches.opaque;
     this.nearestOf = palette.nearestOf;
@@ -42,7 +42,7 @@ export class EntryChooser {
     this.strength = strength;
     this.scale = share / 255;
     this.point = new Float64Array(4);
-    /** What the neighbours of the last pixel have to make up for: three amounts of light. */
+    /** What the neighbors of the last pixel have to make up for: three amounts of light. */
     this.rest0 = 0;
     this.rest1 = 0;
     this.rest2 = 0;
@@ -58,11 +58,11 @@ export class EntryChooser {
     const id = this.ids[p];
     const guess = this.nearestOf[id];
     const force = this.strength[p] * this.scale;
-    if (force === 0 || this.colours[id * 4 + 3] !== 255) {
+    if (force === 0 || this.colors[id * 4 + 3] !== 255) {
       this.rest0 = this.rest1 = this.rest2 = 0;
       return guess;
     }
-    // The colour with the error. An amount may be less than nothing: if that were forgotten, a missing red could never
+    // The color with the error. An amount may be less than nothing: if that were forgotten, a missing red could never
     // be made up for, and the green and blue that are left would lead to a wrong entry.
     const o = id * 3;
     let a0 = own[o] + e0 * force, a1 = own[o + 1] + e1 * force, a2 = own[o + 2] + e2 * force;
@@ -87,9 +87,9 @@ export class EntryChooser {
 }
 
 /** For every opaque entry, how far the closest other ones are away on average. */
-function limitsOf({ count, colours, searches: { opaque } }, entries) {
+function limitsOf({ count, colors, searches: { opaque } }, entries) {
   return new Float64Array(count).map((_, entry) => {
-    if (colours[entry * 4 + 3] !== 255) return 0;
+    if (colors[entry * 4 + 3] !== 255) return 0;
     const closest = Math.min(CLOSEST, opaque.size - 1);
     let sum = 0;
     for (let i = 1; i <= closest; i++) {
@@ -113,7 +113,7 @@ export class ValueChooser {
    */
   constructor(picture, levels, strength, share) {
     this.ids = picture.ids;
-    this.colours = picture.colours;
+    this.colors = picture.colors;
     this.nearest = levels.nearest;
     this.lights = Float64Array.from({ length: 256 }, (_, value) => toLight(value));
     this.levels = levels.values.map((values) => Float64Array.from(values, (value) => toLight(value)));
@@ -127,10 +127,10 @@ export class ValueChooser {
   }
 
   choose(p, e0, e1, e2) {
-    const { colours, lights, levels: [reds, greens, blues], limits, nearest } = this;
+    const { colors, lights, levels: [reds, greens, blues], limits, nearest } = this;
     const o = this.ids[p] * 4;
     const force = this.strength[p] * this.scale;
-    const r = lights[colours[o]] + e0 * force, g = lights[colours[o + 1]] + e1 * force, b = lights[colours[o + 2]] + e2 * force;
+    const r = lights[colors[o]] + e0 * force, g = lights[colors[o + 1]] + e1 * force, b = lights[colors[o + 2]] + e2 * force;
     const red = nearest[0][(toValue(r) + 0.5) | 0];
     const green = nearest[1][(toValue(g) + 0.5) | 0];
     const blue = nearest[2][(toValue(b) + 0.5) | 0];
@@ -146,7 +146,7 @@ function within(error, limit) {
 }
 
 /**
- * Floyd-Steinberg: the error goes to the four neighbours that come later. Every other row runs from right to left,
+ * Floyd-Steinberg: the error goes to the four neighbors that come later. Every other row runs from right to left,
  * so that no diagonal patterns appear.
  *
  * @template {Uint8Array | Uint16Array} Output

@@ -69,5 +69,5 @@ server.on('error', (error) => {
   if (error.code !== 'EADDRINUSE' || tried >= PORTS) throw error;
   server.listen(Number(port) + tried, host);
 });
-server.on('listening', () => console.log(`Image Reducer: http://${host}:${server.address().port}/`));
+server.on('listening', () => console.log(`Image Indexer: http://${host}:${server.address().port}/`));
 server.listen(Number(port), host);

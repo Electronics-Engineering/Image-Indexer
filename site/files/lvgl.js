@@ -34,19 +34,19 @@ const FORMATS = {
  * @param {Object} about
  * @param {number} [about.bits]  for each pixel, if it has a palette: 1, 2, 4 or 8
  * @param {boolean} [about.transparent]  whether something in it isn't opaque
- * @param {boolean} [about.swapped]  whether the two bytes of 16-bit colours are exchanged
+ * @param {boolean} [about.swapped]  whether the two bytes of 16-bit colors are exchanged
  */
 export function lvglFormat(mode, { bits, transparent = false, swapped = false }) {
   switch (mode) {
     case 'palette': return `I${bits}`;
-    case 'grey': return transparent ? 'AL88' : 'L8';
+    case 'gray': return transparent ? 'AL88' : 'L8';
     case 'opacity': return 'A8';
     case 'rgb565': return transparent ? 'RGB565A8' : swapped ? 'RGB565_SWAPPED' : 'RGB565'; // no swapped one with opacity
     default: return transparent ? 'ARGB8888' : 'RGB888';
   }
 }
 
-/** Bytes in a row. In RGB565A8, the opacities follow after all the colours. */
+/** Bytes in a row. In RGB565A8, the opacities follow after all the colors. */
 const strideOf = (format, width) => Math.ceil(width * (format === 'RGB565A8' ? 16 : FORMATS[format][1]) / 8);
 
 /** Bytes that a picture in one of the formats needs in the memory, with its palette. */
@@ -64,19 +64,19 @@ export function lvglMemory(format, width, height) {
 
 /** The format of a picture, and its bytes as LVGL wants them. */
 function content(reduced, options = {}) {
-  const { mode, width, height, stored, colours, count, opacity } = reduced;
+  const { mode, width, height, stored, colors, count, opacity } = reduced;
   const bits = mode === 'palette' ? bitsOf(reduced, options) : 0;
-  const transparent = opacity !== null || colours.some((value, i) => i % 4 === 3 && value < 255);
+  const transparent = opacity !== null || colors.some((value, i) => i % 4 === 3 && value < 255);
   const format = lvglFormat(mode, { bits, transparent, swapped: options.swapped });
   const stride = strideOf(format, width);
   if (width > 65535 || height > 65535 || stride > 65535) { // the header has 16 bits for each of them
     throw new RangeError(`LVGL pictures can have at most 65535 pixels each way, and 65535 bytes in a row. In ${format}, a row of this one has ${stride}.`);
   }
 
-  /** Some of the bytes of each pixel's colour, one pixel after the other: 0 is red, 1 green, 2 blue and 3 the opacity. */
+  /** Some of the bytes of each pixel's color, one pixel after the other: 0 is red, 1 green, 2 blue and 3 the opacity. */
   const channels = (...order) => {
     const bytes = new Uint8Array(stored.length * order.length);
-    for (let p = 0, at = 0; p < stored.length; p++) for (const c of order) bytes[at++] = colours[stored[p] * 4 + c];
+    for (let p = 0, at = 0; p < stored.length; p++) for (const c of order) bytes[at++] = colors[stored[p] * 4 + c];
     return bytes;
   };
 
@@ -84,16 +84,16 @@ function content(reduced, options = {}) {
     case 'I1': case 'I2': case 'I4': case 'I8': {
       // The palette always has as many entries as the bits can tell apart: blue, green, red and opacity.
       const palette = new Uint8Array(4 << bits);
-      for (let o = 0; o < count * 4; o += 4) palette.set([colours[o + 2], colours[o + 1], colours[o], colours[o + 3]], o);
+      for (let o = 0; o < count * 4; o += 4) palette.set([colors[o + 2], colors[o + 1], colors[o], colors[o + 3]], o);
       return { format, stride, data: joined(palette, packed(stored, width, height, bits)) };
     }
-    case 'L8': // the green channel of a grey is its brightness, also as a 16-bit display shows it, see grey.js
+    case 'L8': // the green channel of a gray is its brightness, also as a 16-bit display shows it, see gray.js
       return { format, stride, data: channels(1) };
     case 'AL88': {
-      const greys = channels(1);
-      const data = new Uint8Array(greys.length * 2);
-      for (let p = 0; p < greys.length; p++) {
-        data[p * 2] = greys[p];
+      const grays = channels(1);
+      const data = new Uint8Array(grays.length * 2);
+      for (let p = 0; p < grays.length; p++) {
+        data[p * 2] = grays[p];
         data[p * 2 + 1] = opacity[p];
       }
       return { format, stride, data };
@@ -152,7 +152,7 @@ export function lvglHeaderFrom(pictures, name) {
   const longest = Math.max(...pictures.map(({ variable }) => variable.length));
   return `/**
  * @file ${name}.h
- * @brief ${pictures.length === 1 ? 'The picture' : `All ${pictures.length} pictures`} for LVGL 9. Made with Image Reducer.
+ * @brief ${pictures.length === 1 ? 'The picture' : `All ${pictures.length} pictures`} for LVGL 9. Made with Image Indexer.
  */
 #ifndef ${guard}
 #define ${guard}
@@ -173,12 +173,12 @@ ${pictures.map(({ variable, about }) => `LV_IMAGE_DECLARE(${variable});${' '.rep
 `;
 }
 
-/** How a program gives a colour to a picture that only has opacities: the one that it had, or white as an example. */
-function colourHint({ ownColour = [255, 255, 255] }) {
-  const colour = ownColour.map((value) => value.toString(16).toUpperCase().padStart(2, '0')).join('');
+/** How a program gives a color to a picture that only has opacities: the one that it had, or white as an example. */
+function colorHint({ ownColor = [255, 255, 255] }) {
+  const color = ownColor.map((value) => value.toString(16).toUpperCase().padStart(2, '0')).join('');
   return `
- *        It only has opacities, like a stencil. LVGL draws it in black until you set a colour:
- *        lv_obj_set_style_image_recolor(image, lv_color_hex(0x${colour}), 0);`;
+ *        It only has opacities, like a stencil. LVGL draws it in black until you set a color:
+ *        lv_obj_set_style_image_recolor(image, lv_color_hex(0x${color}), 0);`;
 }
 
 /**
@@ -191,8 +191,8 @@ export function lvglSourceFrom(reduced, variable, options) {
   const { format, stride, data } = content(reduced, options);
   return `/**
  * @file ${variable}.c
- * @brief Picture of ${reduced.width} x ${reduced.height} pixels for LVGL 9 in the format ${format}, ${data.length} bytes. Made with Image Reducer.
- *        Declare it with LV_IMAGE_DECLARE(${variable}); and show it with lv_image_set_src(image, &${variable});${format === 'A8' ? colourHint(reduced) : ''}
+ * @brief Picture of ${reduced.width} x ${reduced.height} pixels for LVGL 9 in the format ${format}, ${data.length} bytes. Made with Image Indexer.
+ *        Declare it with LV_IMAGE_DECLARE(${variable}); and show it with lv_image_set_src(image, &${variable});${format === 'A8' ? colorHint(reduced) : ''}
  */
 ${INCLUDE}
 

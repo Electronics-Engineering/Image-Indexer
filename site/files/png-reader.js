@@ -1,7 +1,7 @@
 /**
  * Reads PNG files.
  *
- * The browser can do that as well, but its canvas keeps every colour multiplied with its opacity. Half-transparent
+ * The browser can do that as well, but its canvas keeps every color multiplied with its opacity. Half-transparent
  * pixels come back slightly wrong from there, and "lossless" has to mean every single pixel.
  */
 
@@ -9,7 +9,7 @@ import { crc32 } from './crc.js';
 
 export const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-/** Samples for each pixel, by colour type. */
+/** Samples for each pixel, by color type. */
 const SAMPLES = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 const DEPTHS = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
 
@@ -24,10 +24,10 @@ const PRIMARIES = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
  * @property {number} width
  * @property {number} height
  * @property {number} depth  bits for each sample
- * @property {number} type   colour type
+ * @property {number} type   color type
  * @property {boolean} interlaced
  * @property {boolean} animated
- * @property {boolean} managed  whether the file says that its colours aren't plain sRGB
+ * @property {boolean} managed  whether the file says that its colors aren't plain sRGB
  * @property {Uint8Array | null} resolution  the content of the pHYs chunk
  * @property {Uint8Array | null} palette
  * @property {Uint8Array | null} opacities  the content of the tRNS chunk
@@ -185,7 +185,7 @@ function painterFor({ depth, type, palette, opacities }, rgba) {
       }
     };
   }
-  // A single colour can be marked as transparent. It is compared before anything is rounded. It always has 16 bits there,
+  // A single color can be marked as transparent. It is compared before anything is rounded. It always has 16 bits there,
   // and only the lower ones count.
   const wide = depth === 16;
   const none = opacities && (type === 0 || type === 2)
@@ -201,7 +201,7 @@ function painterFor({ depth, type, palette, opacities }, rgba) {
     };
   }
   const samples = SAMPLES[type];
-  const colours = samples > 2 ? 3 : 1;
+  const colors = samples > 2 ? 3 : 1;
   const alpha = samples % 2 === 0;
   return (line, w, o, step) => {
     for (let i = 0, s = 0; i < w; i++, o += step) {
@@ -209,7 +209,7 @@ function painterFor({ depth, type, palette, opacities }, rgba) {
       for (let c = 0; c < samples; c++, s += wide ? 2 : 1) {
         const value = wide ? Math.round(((line[s] << 8) | line[s + 1]) / 257) : line[s];
         if (alpha && c === samples - 1) rgba[o + 3] = value;
-        else if (colours === 1) rgba[o] = rgba[o + 1] = rgba[o + 2] = value;
+        else if (colors === 1) rgba[o] = rgba[o + 1] = rgba[o + 2] = value;
         else rgba[o + c] = value;
       }
       if (alpha) continue;

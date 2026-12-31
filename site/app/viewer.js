@@ -1,4 +1,4 @@
-/** Shows a picture before and after, one beside the other with a boundary that can be moved, and closer if wanted. */
+/** Shows a picture before and after, with a boundary between them. The boundary and the picture can be moved, each by itself. */
 
 import { Position } from './position.js';
 
@@ -174,12 +174,11 @@ export class Viewer {
         this.drags = 'picture';
         return;
       }
-      // If a part of the picture is outside, a drag moves the picture. Otherwise, and always on the boundary itself, it
-      // moves the boundary.
-      this.drags = !this.position.isCut || event.target.closest('#divider') ? 'divider' : 'picture';
+      // A drag moves what is under the pointer: the boundary, or the picture everywhere else.
+      this.drags = event.target.closest('#divider') ? 'divider' : 'picture';
       this.lastSplit = this.split;
-      if (this.drags === 'divider') this.setSplit(this.place(event).x / this.position.room.width);
-      stage.classList.toggle('moving', this.drags === 'picture');
+      this.grip = this.split * this.position.room.width - this.place(event).x; // or the boundary would jump to the pointer
+      stage.classList.add(this.drags === 'divider' ? 'sliding' : 'moving');
     });
     stage.addEventListener('pointermove', (event) => {
       const last = pointers.get(event.pointerId);
@@ -190,13 +189,13 @@ export class Viewer {
         const distance = (p) => Math.max(1, Math.hypot(p.x - other.x, p.y - other.y));
         const middle = (p) => ({ x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 });
         this.zoomTo(this.position.zoom * distance(now) / distance(last), middle(last), middle(now));
-      } else if (this.drags === 'divider') this.setSplit(now.x / this.position.room.width);
+      } else if (this.drags === 'divider') this.setSplit((now.x + this.grip) / this.position.room.width);
       else this.move(now.x - last.x, now.y - last.y);
       pointers.set(event.pointerId, now);
     });
     const end = (event) => {
       pointers.delete(event.pointerId);
-      stage.classList.remove('moving');
+      stage.classList.remove('moving', 'sliding');
     };
     stage.addEventListener('pointerup', end);
     stage.addEventListener('pointercancel', end);

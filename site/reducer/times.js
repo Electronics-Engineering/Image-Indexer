@@ -16,7 +16,7 @@ export const isLookedAt = (pixels, { dither, strength, isQuick }) => strength > 
   && (!isQuick || pixels <= QUICK_PIXELS);
 
 /** The palette hardly depends on the size of a picture, unless it is as small as an icon. */
-const paletteFor = (pixels, { colours = 256, isQuick }) => (isQuick ? 400 : 1800 + 8 * colours) * Math.min(1, Math.sqrt(pixels) / 700);
+const paletteFor = (pixels, { colors = 256, isQuick }) => (isQuick ? 400 : 1800 + 8 * colors) * Math.min(1, Math.sqrt(pixels) / 700);
 const secondLook = ({ mode, isQuick }) => (mode === 'rgb565' ? 1000 : 850) / (isQuick ? 3 : 1);
 
 /** Eight hands are about three times as fast as one. They need time to start, and share one memory. */
@@ -44,7 +44,7 @@ export function timesOf(pixels, settings, hands = 1) {
   };
 }
 
-/** What else a worker does for each million pixels: count the colours of a picture, and write a file. */
+/** What else a worker does for each million pixels: count the colors of a picture, and write a file. */
 export const COUNTING = 60;
 export const WRITING = { best: 330, fast: 80, display: 30 };
 

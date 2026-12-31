@@ -38,20 +38,20 @@ const quick = (key, picture = 1) => ({ picture, key, shown: true, isQuick: true,
 
 test('while a slider is held, a job shows its result before the newest settings follow', () => {
   const { work, seen, worker, settingsOf } = start();
-  work.look(quick('200 colours'));
-  for (const key of ['150 colours', '100 colours', '64 colours']) work.look(quick(key));
-  assert.deepEqual(settingsOf(), ['200 colours'], 'nothing disturbs it, however long it takes');
+  work.look(quick('200 colors'));
+  for (const key of ['150 colors', '100 colors', '64 colors']) work.look(quick(key));
+  assert.deepEqual(settingsOf(), ['200 colors'], 'nothing disturbs it, however long it takes');
   worker.say('after', { bitmap, isLast: true });
   assert.deepEqual(seen, ['after 1'], 'its result is shown');
-  assert.deepEqual(settingsOf(), ['200 colours', '64 colours'], 'the newest one follows, the others are skipped');
+  assert.deepEqual(settingsOf(), ['200 colors', '64 colors'], 'the newest one follows, the others are skipped');
 });
 
 test('when the slider is let go, the best result for the last settings is looked for at once', () => {
   const { work, seen, worker, settingsOf } = start();
-  work.look(quick('200 colours'));
-  work.look(quick('16 colours'));
-  work.look(job('16 colours'));
-  assert.deepEqual(settingsOf(), ['200 colours', '16 colours']);
+  work.look(quick('200 colors'));
+  work.look(quick('16 colors'));
+  work.look(job('16 colors'));
+  assert.deepEqual(settingsOf(), ['200 colors', '16 colors']);
   assert.equal(worker.jobs[1].isQuick, false);
   worker.say('after', { bitmap, isLast: true }, worker.jobs[0].job);
   assert.deepEqual(seen, [], 'the old result comes too late');
@@ -73,58 +73,58 @@ test('any other change replaces what is running', () => {
 
 test('asking again for what is running doesn’t disturb it', () => {
   const { work, worker, settingsOf } = start();
-  work.look(job('64 colours'));
-  work.look(job('64 colours'));
-  assert.deepEqual(settingsOf(), ['64 colours']);
+  work.look(job('64 colors'));
+  work.look(job('64 colors'));
+  assert.deepEqual(settingsOf(), ['64 colors']);
   worker.say('after', { bitmap, isLast: false });
-  work.look(job('64 colours'));
-  assert.deepEqual(settingsOf(), ['64 colours'], 'nor while the best result is looked for');
+  work.look(job('64 colors'));
+  assert.deepEqual(settingsOf(), ['64 colors'], 'nor while the best result is looked for');
 });
 
 test('back where it was, a slider doesn’t need another job', () => {
   const { work, worker, settingsOf } = start();
-  work.look(quick('64 colours'));
-  work.look(quick('80 colours'));
-  work.look(quick('64 colours'));
+  work.look(quick('64 colors'));
+  work.look(quick('80 colors'));
+  work.look(quick('64 colors'));
   worker.say('after', { bitmap, isLast: true });
-  assert.deepEqual(settingsOf(), ['64 colours']);
+  assert.deepEqual(settingsOf(), ['64 colors']);
 });
 
 test('if there is nothing to do for the picture on screen, the worker stops and says no more', () => {
   const { work, seen, worker, settingsOf } = start();
-  work.look(job('16 colours', 2)); // somebody picks another picture for a moment
+  work.look(job('16 colors', 2)); // somebody picks another picture for a moment
   const { job: last } = worker.jobs[0];
   worker.say('progress', { share: 0.3 });
   work.rest(); // and goes back to one that is ready
   assert.equal(worker.jobs.at(-1).stop, true);
   for (const kind of ['progress', 'after', 'written']) worker.say(kind, { bitmap, isLast: false }, last);
   assert.deepEqual(seen, ['progress 2'], 'or its row in the list would look busy for ever');
-  work.look(job('16 colours', 2));
-  assert.deepEqual(settingsOf().filter(Boolean), ['16 colours', '16 colours'], 'it begins again when it is on screen again');
+  work.look(job('16 colors', 2));
+  assert.deepEqual(settingsOf().filter(Boolean), ['16 colors', '16 colors'], 'it begins again when it is on screen again');
 });
 
 test('while the best result is looked for or its file is written, a new job starts at once', () => {
   const { work, worker, settingsOf } = start();
-  work.look(job('200 colours'));
+  work.look(job('200 colors'));
   worker.say('after', { bitmap, isLast: false });
-  work.look(quick('100 colours'));
-  assert.deepEqual(settingsOf(), ['200 colours', '100 colours']);
-  work.look(job('100 colours'));
+  work.look(quick('100 colors'));
+  assert.deepEqual(settingsOf(), ['200 colors', '100 colors']);
+  work.look(job('100 colors'));
   worker.say('after', { bitmap, isLast: false });
   worker.say('writing');
-  work.look(quick('50 colours'));
-  assert.deepEqual(settingsOf(), ['200 colours', '100 colours', '100 colours', '50 colours']);
+  work.look(quick('50 colors'));
+  assert.deepEqual(settingsOf(), ['200 colors', '100 colors', '100 colors', '50 colors']);
   assert.ok(!worker.ended, 'a small file is written in no time');
 });
 
 test('writing a large file is not waited for: its worker is replaced', () => {
   const { work, worker } = start();
-  work.look(job('200 colours'));
+  work.look(job('200 colors'));
   worker.say('after', { bitmap: { width: 4000, height: 3000 }, isLast: false });
   worker.say('writing');
-  work.look(quick('100 colours'));
+  work.look(quick('100 colors'));
   assert.ok(worker.ended);
-  assert.deepEqual(FakeWorker.all[1].jobs.map(({ key }) => key), ['100 colours']);
+  assert.deepEqual(FakeWorker.all[1].jobs.map(({ key }) => key), ['100 colors']);
 });
 
 /* ---- all the other pictures ---- */
@@ -289,7 +289,7 @@ test('after an update of the page, new workers are of no use, and the first one 
 
 test('the page hires helpers for a worker, and they end with it', () => {
   const { work, worker } = start();
-  work.look(job('16 colours'));
+  work.look(job('16 colors'));
   worker.say('hire', { count: 2 }, undefined);
   const helpers = FakeWorker.all.slice(1);
   assert.equal(helpers.length, 2);
@@ -299,7 +299,7 @@ test('the page hires helpers for a worker, and they end with it', () => {
   assert.deepEqual([worker.jobs.at(-1).lost, helpers[1].ended], [2, true], 'the worker knows that nobody will answer');
   breaks(worker, 'out of memory');
   assert.deepEqual(helpers.map(({ ended }) => ended), [true, true]);
-  work.look(job('16 colours'));
+  work.look(job('16 colors'));
   const { length } = FakeWorker.all;
   worker.say('hire', { count: 2 }, undefined);
   assert.equal(FakeWorker.all.length, length, 'nobody listens to a worker that has been replaced');
@@ -311,7 +311,7 @@ test('a worker that breaks down without any work is only replaced when there is 
   breaks(worker);
   assert.equal(FakeWorker.all.length, 1);
   assert.deepEqual(seen, []);
-  work.look(job('16 colours'));
+  work.look(job('16 colors'));
   assert.equal(FakeWorker.all.length, 2);
   breaks(worker, 'too late');
   assert.deepEqual(seen, [], 'the old one doesn’t matter any more');
@@ -322,7 +322,7 @@ test('a worker that breaks down without any work is only replaced when there is 
 test('a drawing is painted when it is its turn, and only if somebody still wants it', async () => {
   const { work, worker } = start();
   const painted = [];
-  const drawing = (picture) => ({ ...job('16 colours', picture), file: async () => { painted.push(picture); return `picture of ${picture}`; } });
+  const drawing = (picture) => ({ ...job('16 colors', picture), file: async () => { painted.push(picture); return `picture of ${picture}`; } });
   work.look(drawing(1));
   work.look(drawing(2));
   await null;
@@ -338,9 +338,9 @@ test('a drawing is painted when it is its turn, and only if somebody still wants
 
 test('after a job that failed, the newest settings follow too', () => {
   const { work, seen, worker, settingsOf } = start();
-  work.look(quick('200 colours'));
-  work.look(quick('100 colours'));
+  work.look(quick('200 colors'));
+  work.look(quick('100 colors'));
   worker.say('failed', { message: 'too large' });
   assert.deepEqual(seen, ['failed 1']);
-  assert.deepEqual(settingsOf(), ['200 colours', '100 colours']);
+  assert.deepEqual(settingsOf(), ['200 colors', '100 colors']);
 });

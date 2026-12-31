@@ -10,6 +10,7 @@ import { FillingButton } from './filling-button.js';
 import { chosenFor } from './formats.js';
 import { takeIn } from './intake.js';
 import { PictureList } from './list.js';
+import { openMenu } from './menu.js';
 import { isForDisplay, orderOf } from './order.js';
 import { FORMATS } from './outputs.js';
 import { ResultButton } from './result-button.js';
@@ -132,7 +133,6 @@ function add(found, asExample = false) {
   items.push(...added);
   for (const item of added) list.add(item);
   thumbnails.add(added);
-  $('hint').hidden = !asExample;
   show(added[0]);
   refresh();
 }
@@ -290,7 +290,7 @@ function knownOf(item) {
   const about = aboutOf(item);
   if (!about) return null;
   const { width, height, transparent, from, facts } = about;
-  const known = { width, height, transparent, hasGround: from.transparent, colours: from.colours, ...facts };
+  const known = { width, height, transparent, hasGround: from.transparent, colors: from.colors, ...facts };
   if (about.key === keyFor(item)) known.entries = about.count;
   return known;
 }
@@ -325,7 +325,7 @@ function draw() {
   $('size-arrow').hidden = isDisplay;
   write($('size-unit'), isDisplay ? 'of memory' : '');
   const pixels = about ? `${about.width} × ${about.height}` : '';
-  let isLarger = false;
+  let isLarger = false, isSmaller = false;
   if (isDisplay) { // on a microcontroller, only the memory counts
     write($('size-before'), '');
     write($('size-after'), about ? memoryIn(formatOf(shown)) : '…');
@@ -335,10 +335,12 @@ function draw() {
     isLarger = Boolean(smaller) && smaller.size > shown.size && !shown.isDrawing; // that has no pixels, so it can't be compared
     write($('size-before'), shown ? size(shown.size) : '');
     write($('size-after'), smaller ? size(smaller.size) : '…');
+    isSmaller = Boolean(smaller) && smaller.size < shown.size && !shown.isDrawing;
     write($('saving'), shown?.isDrawing ? pixels : smaller ? change(shown.size, smaller.size) : '');
     if (isLarger && isReady) notes.push(settings.advice());
   }
   $('saving').classList.toggle('larger', isLarger);
+  $('saving').classList.toggle('smaller', isSmaller);
   $('notes').hidden = notes.length === 0;
   write($('notes'), notes.join('\n'));
   if (shown && !isReady && !problem) button.wait();
@@ -519,7 +521,8 @@ addEventListener('online', () => refresh()); // some pictures may have waited fo
 async function showExample(name) {
   const wish = ++lastWish;
   const file = await example(name);
-  if (wish === lastWish) add([{ file, folder: '' }], true);
+  if (wish === lastWish) add([{ file, folder: '' }], items.every((item) => item.example)); // beside pictures of one's own, it is one of them
 }
-for (const link of document.querySelectorAll('[data-example]')) link.addEventListener('click', () => showExample(link.dataset.example));
+for (const entry of document.querySelectorAll('[data-example]')) entry.addEventListener('click', () => showExample(entry.dataset.example));
+openMenu($('more'), $('menu'));
 showExample('landscape');

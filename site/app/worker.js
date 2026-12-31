@@ -1,8 +1,8 @@
 /**
  * Everything that takes time, away from the page, so that it never stands still.
  *
- * A worker does one job after the other: open a file, reduce its colours, write the result. It keeps the last picture,
- * because the next job mostly is the same one with other settings. While it reduces colours, a new job ends the old one.
+ * A worker does one job after the other: open a file, reduce its colors, write the result. It keeps the last picture,
+ * because the next job mostly is the same one with other settings. While it reduces colors, a new job ends the old one.
  * Only writing a file can't be interrupted; the page then replaces the worker, see work.js.
  *
  * For a large picture, a worker asks the page for helpers, which run the same code, and gives them parts of its work.
@@ -205,7 +205,7 @@ function isOpaque(rgba) {
   return true;
 }
 
-/** The picture in the wanted size and on its ground, with its colours counted. */
+/** The picture in the wanted size and on its ground, with its colors counted. */
 async function prepare({ job, source: name, box, ground }, from, to) {
   const key = JSON.stringify([name, box, ground]);
   if (prepared?.key === key) return prepared;
@@ -265,13 +265,13 @@ async function run(message) {
   const start = performance.now();
   const describe = (reduced) => ({
     key,
-    from: { width: file.width, height: file.height, colours: source.count, transparent: !file.opaque },
+    from: { width: file.width, height: file.height, colors: source.count, transparent: !file.opaque },
     width, height, resized,
     transparent: !source.opaque,
     facts: factsOf(source),
     count: reduced.count,
     mode: reduced.mode,
-    colours: reduced.count <= 256 && reduced.mode !== 'rgb565' ? reduced.colours.slice(0, reduced.count * 4) : null,
+    colors: reduced.count <= 256 && reduced.mode !== 'rgb565' ? reduced.colors.slice(0, reduced.count * 4) : null,
     difference: reduced.difference,
     exact: reduced.difference.none && file.exact && !resized,
     notes: file.notes,

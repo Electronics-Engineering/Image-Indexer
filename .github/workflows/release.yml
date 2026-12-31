@@ -20,7 +20,7 @@ jobs:
   test:
     name: "release:test"
     runs-on: ubuntu-24.04                        # pinned runner image
-    timeout-minutes: 10                          # minutes before a hung job is cancelled
+    timeout-minutes: 10                          # minutes before a hung job is canceled
     steps:
       - uses: actions/checkout@v7                # the tagged commit
         with:
@@ -40,7 +40,7 @@ jobs:
     name: "release:page"
     needs: test                                  # only a version that works
     runs-on: ubuntu-24.04                        # pinned runner image
-    timeout-minutes: 10                          # minutes before a hung job is cancelled
+    timeout-minutes: 10                          # minutes before a hung job is canceled
     permissions:
       pages: write                               # put the page online
       id-token: write                            # prove where it comes from
@@ -55,7 +55,7 @@ jobs:
     name: "release:notes"
     needs: page                                  # a release that nobody can open helps nobody
     runs-on: ubuntu-24.04                        # pinned runner image
-    timeout-minutes: 5                           # minutes before a hung job is cancelled
+    timeout-minutes: 5                           # minutes before a hung job is canceled
     permissions:
       contents: write                            # make the release
     steps:
@@ -65,7 +65,7 @@ jobs:
       - name: Take what the changelog says about this version
         run: awk -v version="${GITHUB_REF_NAME#v}" '/^## /{ on = ($2 == version); next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
       - name: Make the release
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Image Reducer ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Image Indexer ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}          # only valid for this job
           GH_REPO: ${{ github.repository }}      # where it belongs

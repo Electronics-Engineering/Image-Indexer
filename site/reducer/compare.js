@@ -16,12 +16,12 @@ const ENOUGH = 1 << 20;
  * Transparent pixels are compared on black and on white, see spaces.js.
  *
  * @param {import('./picture.js').Picture} picture
- * @param {{ stored: ArrayLike<number>, colours: Uint8Array, opacity: Uint8Array | null }} result
+ * @param {{ stored: ArrayLike<number>, colors: Uint8Array, opacity: Uint8Array | null }} result
  * @returns {Generator<number, Difference>}
  */
-export function* compare(picture, { stored, colours, opacity }) {
+export function* compare(picture, { stored, colors, opacity }) {
   const { ids, width, height } = picture;
-  const none = isExact(picture, stored, colours, opacity);
+  const none = isExact(picture, stored, colors, opacity);
   if (none) return { none, visible: 0, psnr: Infinity };
   yield 0.2;
 
@@ -32,13 +32,13 @@ export function* compare(picture, { stored, colours, opacity }) {
   for (let y = Math.min(every >> 1, height - 1); y < height; y += every) { // at least one row
     for (let p = y * width; p < (y + 1) * width; p++) {
       const a = ids[p] * 4, b = stored[p] * 4;
-      const before = picture.colours[a + 3], after = opacity ? opacity[p] : colours[b + 3];
-      point(picture.colours[a], picture.colours[a + 1], picture.colours[a + 2], before / 255, one, 0);
-      point(colours[b], colours[b + 1], colours[b + 2], after / 255, other, 0);
+      const before = picture.colors[a + 3], after = opacity ? opacity[p] : colors[b + 3];
+      point(picture.colors[a], picture.colors[a + 1], picture.colors[a + 2], before / 255, one, 0);
+      point(colors[b], colors[b + 1], colors[b + 2], after / 255, other, 0);
       visible += Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2], one[3] - other[3]);
       const clearer = before - after;
       for (let c = 0; c < 3; c++) {
-        const onBlack = (picture.colours[a + c] * before - colours[b + c] * after) / 255;
+        const onBlack = (picture.colors[a + c] * before - colors[b + c] * after) / 255;
         squared += (onBlack * onBlack + (onBlack - clearer) * (onBlack - clearer)) / 2;
       }
     }
@@ -52,13 +52,13 @@ export function* compare(picture, { stored, colours, opacity }) {
   };
 }
 
-function isExact(picture, stored, colours, opacity) {
+function isExact(picture, stored, colors, opacity) {
   const { ids } = picture;
-  const before = new Uint32Array(picture.colours.buffer, picture.colours.byteOffset, picture.count);
-  const after = new Uint32Array(colours.buffer, colours.byteOffset, colours.length / 4);
+  const before = new Uint32Array(picture.colors.buffer, picture.colors.byteOffset, picture.count);
+  const after = new Uint32Array(colors.buffer, colors.byteOffset, colors.length / 4);
   for (let p = 0; p < ids.length; p++) {
-    const colour = opacity ? ((after[stored[p]] & 0xffffff) | (opacity[p] << 24)) >>> 0 : after[stored[p]];
-    if (colour !== before[ids[p]] && !(colour >>> 24 === 0 && before[ids[p]] === 0)) return false;
+    const color = opacity ? ((after[stored[p]] & 0xffffff) | (opacity[p] << 24)) >>> 0 : after[stored[p]];
+    if (color !== before[ids[p]] && !(color >>> 24 === 0 && before[ids[p]] === 0)) return false;
   }
   return true;
 }

@@ -1,8 +1,8 @@
 /**
- * Finds the entry of a palette that looks most like a colour: always the best one, never just a good one.
+ * Finds the entry of a palette that looks most like a color: always the best one, never just a good one.
  *
  * The search starts at a guess and looks at the other entries in the order of their distance from it. An entry that is
- * further from the guess than the colour's own distance plus the best one so far can't win any more, and neither can all
+ * further from the guess than the color's own distance plus the best one so far can't win any more, and neither can all
  * that follow. With a good guess, that leaves a handful of 256 entries.
  */
 export class Nearest {
@@ -50,7 +50,7 @@ export class Nearest {
   }
 
   /**
-   * @param {number} c0 @param {number} c1 @param {number} c2 @param {number} c3  the colour's point
+   * @param {number} c0 @param {number} c1 @param {number} c2 @param {number} c3  the color's point
    * @param {number} guess  any allowed entry; the closer, the faster
    * @returns {number} the nearest entry, and the first of them if several are equally near
    */
@@ -85,7 +85,7 @@ export class Nearest {
 }
 
 /**
- * Two searches: one that finds every entry, and one for opaque colours that only finds opaque entries. So nothing that
+ * Two searches: one that finds every entry, and one for opaque colors that only finds opaque entries. So nothing that
  * is opaque becomes a little transparent. They are the same if all entries are opaque, or none.
  *
  * @param {Float64Array} points

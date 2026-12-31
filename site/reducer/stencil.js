@@ -7,7 +7,7 @@
  * becomes completely transparent or completely opaque, and only what lies between them changes gradually.
  */
 
-import { greyOf } from './grey.js';
+import { grayOf } from './gray.js';
 
 /** What the opacity can be taken from. */
 export const STENCILS = ['alpha', 'dark', 'bright'];
@@ -36,16 +36,16 @@ export const stencilFor = (stencil, isOpaque) => (isOpaque && stencil === 'alpha
  * @returns {Uint8Array}
  */
 export function stencilOf(picture, stencil) {
-  const { ids, colours, count, opaque } = picture;
-  const opacities = new Uint8Array(count).map((_, id) => colours[id * 4 + 3]);
+  const { ids, colors, count, opaque } = picture;
+  const opacities = new Uint8Array(count).map((_, id) => colors[id * 4 + 3]);
   const from = stencilFor(stencil, opaque);
   if (from !== 'alpha') {
-    const greys = Float32Array.from({ length: count }, (_, id) => greyOf(colours[id * 4], colours[id * 4 + 1], colours[id * 4 + 2]));
-    const [dark, bright] = endsOf(picture, greys);
+    const grays = Float32Array.from({ length: count }, (_, id) => grayOf(colors[id * 4], colors[id * 4 + 1], colors[id * 4 + 2]));
+    const [dark, bright] = endsOf(picture, grays);
     for (let id = 0; id < count; id++) {
-      // The ends are whole numbers, but the brightness of a colour isn't.
-      const level = Math.round(greys[id]);
-      const brightness = level <= dark ? 0 : level >= bright ? 1 : (greys[id] - dark) / (bright - dark);
+      // The ends are whole numbers, but the brightness of a color isn't.
+      const level = Math.round(grays[id]);
+      const brightness = level <= dark ? 0 : level >= bright ? 1 : (grays[id] - dark) / (bright - dark);
       opacities[id] = Math.round(opacities[id] * (from === 'dark' ? 1 - brightness : brightness));
     }
   }
@@ -53,10 +53,10 @@ export function stencilOf(picture, stencil) {
 }
 
 /** Up to where a picture is as dark, and from where on it is as bright as it gets. */
-function endsOf({ count, colours, amounts }, greys) {
+function endsOf({ count, colors, amounts }, grays) {
   // What is opaque decides. A black shadow around an icon isn't its darkest part.
   const opaque = new Float64Array(256), others = new Float64Array(256); // pixels for each brightness
-  for (let id = 0; id < count; id++) (colours[id * 4 + 3] === 255 ? opaque : others)[Math.round(greys[id])] += colours[id * 4 + 3] > 0 ? amounts[id] : 0;
+  for (let id = 0; id < count; id++) (colors[id * 4 + 3] === 255 ? opaque : others)[Math.round(grays[id])] += colors[id * 4 + 3] > 0 ? amounts[id] : 0;
   const levels = opaque.some((pixels) => pixels > 0) ? opaque : others;
   const first = levels.findIndex((pixels) => pixels > 0), last = levels.findLastIndex((pixels) => pixels > 0);
   if (first === last) return [0, 255]; // everything is equally bright, so there is nothing to compare it with

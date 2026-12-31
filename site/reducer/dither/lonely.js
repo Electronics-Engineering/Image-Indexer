@@ -9,7 +9,7 @@ const VISIBLE = 16;
 /** So many others have to be around it, at most AROUND pixels away in each direction. */
 const COMPANY = 3;
 const AROUND = 2;
-/** An area is rough if there is a larger step than this between neighbours in the picture, of 255. */
+/** An area is rough if there is a larger step than this between neighbors in the picture, of 255. */
 const ROUGH = 16;
 
 /**

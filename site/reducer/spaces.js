@@ -1,12 +1,12 @@
 /**
- * The coordinates in which colours are compared.
+ * The coordinates in which colors are compared.
  *
- * Every colour becomes a point with four coordinates, and the straight distance between two points says how different
- * the two colours look. The fourth coordinate is the opacity.
+ * Every color becomes a point with four coordinates, and the straight distance between two points says how different
+ * the two colors look. The fourth coordinate is the opacity.
  *
- * A half-transparent colour looks different on every background. So two colours are compared on black and on white, and
+ * A half-transparent color looks different on every background. So two colors are compared on black and on white, and
  * both differences count the same. For a channel `c` with the opacity `a`, the mean of the two squared differences is
- * exactly the squared distance between the points (a * (c - 127.5), 127.5 * a). Opaque colours keep their plain
+ * exactly the squared distance between the points (a * (c - 127.5), 127.5 * a). Opaque colors keep their plain
  * distance that way, and all fully transparent ones are the same point.
  *
  * Points can't be averaged, because it is light that adds up. So every space also says which three amounts of light its
@@ -22,16 +22,16 @@ const MIDDLE = 127.5;
 /**
  * @typedef {Object} Space
  * @property {string} name
- * @property {number} weight  the fourth coordinate of an opaque colour
+ * @property {number} weight  the fourth coordinate of an opaque color
  * @property {(r: number, g: number, b: number, a: number, out: Float64Array | Float32Array, at: number) => void} point
- *   From a colour to its point. Channels run from 0 to 255 and don't have to be whole, the opacity runs from 0 to 1.
+ *   From a color to its point. Channels run from 0 to 255 and don't have to be whole, the opacity runs from 0 to 1.
  * @property {(c0: number, c1: number, c2: number, out: Float64Array) => void} channels
  *   From the first three coordinates, already without opacity, back to channels from 0 to 255.
  * @property {number[]} amounts
  *   Nine numbers that make three amounts of red, green and blue light. All of them are 0 for black and 1 for white.
  * @property {number[]} light  nine numbers for the way back
  * @property {(a0: number, a1: number, a2: number, out: Float64Array) => void} pointOfAmounts
- *   The point of an opaque colour from its three amounts. They can be less than nothing or more than white: no screen
+ *   The point of an opaque color from its three amounts. They can be less than nothing or more than white: no screen
  *   can show that, but dithering has to know it.
  * @property {(amount: number) => number} slope  how much further the point moves with a little more of an amount
  * @property {number[]} counts
@@ -61,7 +61,7 @@ function cubeRoot(value) {
 
 /**
  * Black on a screen isn't quite dark: some light shines through it, and it reflects the room. So this share of white is
- * added to everything. Without it, the darkest colours would count as very different, although nobody can tell them
+ * added to everything. Without it, the darkest colors would count as very different, although nobody can tell them
  * apart, and a palette would waste its entries on them.
  */
 const GLARE = 0.005;
@@ -76,8 +76,8 @@ const [LIGHTNESS, GREEN_RED, BLUE_YELLOW] = [
   [1.9779984951, -2.4285922050, 0.4505937099],
   [0.0259040371, 0.7827717662, -0.8086757660],
 ];
-/** In fine grain, the eye sees colours less well than light and dark. So their squares count less. */
-const COLOUR_IN_GRAIN = 0.5;
+/** In fine grain, the eye sees colors less well than light and dark. So their squares count less. */
+const COLOR_IN_GRAIN = 0.5;
 
 /** OkLab by Björn Ottosson, on a real screen: distances are close to what people see. */
 const oklab = {
@@ -121,7 +121,7 @@ const oklab = {
   },
   slope: (amount) => RANGE / 3 / cubeRoot(amount + GLARE) ** 2,
   counts: [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].map(([i, j]) => (i === j ? 1 : 2)
-    * (LIGHTNESS[i] * LIGHTNESS[j] + COLOUR_IN_GRAIN * (GREEN_RED[i] * GREEN_RED[j] + BLUE_YELLOW[i] * BLUE_YELLOW[j]))),
+    * (LIGHTNESS[i] * LIGHTNESS[j] + COLOR_IN_GRAIN * (GREEN_RED[i] * GREEN_RED[j] + BLUE_YELLOW[i] * BLUE_YELLOW[j]))),
 };
 
 /* ---- red, green and blue ---- */
@@ -176,20 +176,20 @@ const linear = {
 /** @type {Record<string, Space>} */
 export const SPACES = { oklab, srgb, linear };
 
-/* ---- between colours, points and amounts ---- */
+/* ---- between colors, points and amounts ---- */
 
 const byte = (value) => Math.max(0, Math.min(255, Math.round(value))) || 0; // 0 as well without a number
 const scratch = new Float64Array(3);
 
 /**
- * The colour of a point, rounded to bytes.
+ * The color of a point, rounded to bytes.
  * @param {Space} space
  * @param {ArrayLike<number>} points
  * @param {number} from  index of the first coordinate
  * @param {Uint8Array} out  receives red, green, blue and opacity
  * @param {number} at
  */
-export function colourOf(space, points, from, out, at) {
+export function colorOf(space, points, from, out, at) {
   const opacity = points[from + 3] / space.weight;
   const alpha = byte(opacity * 255);
   if (alpha === 0) {
@@ -204,16 +204,16 @@ export function colourOf(space, points, from, out, at) {
 }
 
 /**
- * The three amounts of light that every colour gives. The opacity doesn't matter here: only opaque pixels are dithered.
+ * The three amounts of light that every color gives. The opacity doesn't matter here: only opaque pixels are dithered.
  *
  * @param {Space} space
- * @param {Uint8Array} colours  red, green, blue and opacity of each
- * @returns {Float32Array} three numbers for each colour
+ * @param {Uint8Array} colors  red, green, blue and opacity of each
+ * @returns {Float32Array} three numbers for each color
  */
-export function amountsOf({ amounts }, colours) {
-  const result = new Float32Array(colours.length / 4 * 3);
-  for (let o = 0, t = 0; o < colours.length; o += 4, t += 3) {
-    const red = toLight(colours[o]), green = toLight(colours[o + 1]), blue = toLight(colours[o + 2]);
+export function amountsOf({ amounts }, colors) {
+  const result = new Float32Array(colors.length / 4 * 3);
+  for (let o = 0, t = 0; o < colors.length; o += 4, t += 3) {
+    const red = toLight(colors[o]), green = toLight(colors[o + 1]), blue = toLight(colors[o + 2]);
     result[t] = amounts[0] * red + amounts[1] * green + amounts[2] * blue;
     result[t + 1] = amounts[3] * red + amounts[4] * green + amounts[5] * blue;
     result[t + 2] = amounts[6] * red + amounts[7] * green + amounts[8] * blue;

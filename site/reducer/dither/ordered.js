@@ -1,5 +1,5 @@
 /**
- * Ordered dithering: two entries are mixed in a fixed, regular pattern. A pixel only depends on its own colour and
+ * Ordered dithering: two entries are mixed in a fixed, regular pattern. A pixel only depends on its own color and
  * place, so equal areas of two pictures stay equal, and the pattern makes smaller files than a random grain.
  */
 
@@ -10,7 +10,7 @@ import { CENTRE, ITSELF, countsOf, standsOut } from './eye.js';
 
 const SIDE = 8;
 
-/** Bayer's matrix as shares between 0 and 1: neighbours are as different as possible. */
+/** Bayer's matrix as shares between 0 and 1: neighbors are as different as possible. */
 const THRESHOLDS = new Float32Array(SIDE * SIDE).map((_, i) => {
   let x = i % SIDE, y = Math.floor(i / SIDE), value = 0;
   for (let size = SIDE; size > 1; size /= 2, x >>= 1, y >>= 1) value = value * 4 + ((x ^ y) & 1) * 2 + (y & 1);
@@ -53,19 +53,19 @@ function mixed(one, two, part, threshold) {
   return (two > one ? threshold < part : threshold > 1 - part) ? two : one;
 }
 
-/** For every opaque colour the entry that is best mixed with its nearest one, and how much of it, as the eye sees it. */
+/** For every opaque color the entry that is best mixed with its nearest one, and how much of it, as the eye sees it. */
 function pairs(picture, palette, space) {
-  const { count, colours } = picture;
+  const { count, colors } = picture;
   const { searches, nearestOf, points: entries, isCoarse } = palette;
   const points = pointsOf(picture, space);
-  const own = amountsOf(space, colours), possible = amountsOf(space, palette.colours), counts = countsOf(space, own);
+  const own = amountsOf(space, colors), possible = amountsOf(space, palette.colors), counts = countsOf(space, own);
   const { opaque: search } = searches;
   const partners = Uint8Array.from(nearestOf);
   const parts = new Float32Array(count);
   const alone = (entry, id) => standsOut((entries[entry * 4] - points[id * 4]) ** 2 + (entries[entry * 4 + 1] - points[id * 4 + 1]) ** 2
     + (entries[entry * 4 + 2] - points[id * 4 + 2]) ** 2 + (entries[entry * 4 + 3] - points[id * 4 + 3]) ** 2, isCoarse);
   for (let id = 0; id < count; id++) {
-    if (colours[id * 4 + 3] !== 255) continue;
+    if (colors[id * 4 + 3] !== 255) continue;
     const one = nearestOf[id], a = one * 3, o = id * 3, k = id * 6;
     const nearest = alone(one, id);
     let most = 0; // that is won by a partner
@@ -99,7 +99,7 @@ function pairs(picture, palette, space) {
 }
 
 /**
- * The same pattern for 16-bit colours: each channel is mixed from the two levels around it.
+ * The same pattern for 16-bit colors: each channel is mixed from the two levels around it.
  *
  * @param {import('../picture.js').Picture} picture
  * @param {import('../depths.js').Levels} levels
@@ -109,9 +109,9 @@ function pairs(picture, palette, space) {
  * @returns {Generator<number, Uint16Array>}
  */
 export function* orderedValues(picture, levels, strength, share, output) {
-  const { width, height, ids, colours } = picture;
+  const { width, height, ids, colors } = picture;
   const scale = share / 255;
-  const [red, green, blue] = [0, 1, 2].map((c) => neighbourLevels(levels.values[c], levels.nearest[c]));
+  const [red, green, blue] = [0, 1, 2].map((c) => neighborLevels(levels.values[c], levels.nearest[c]));
   const levelOf = ({ nearest, partner, part }, value, force, threshold) => mixed(nearest[value], partner[value], part[value] * force, threshold);
   for (let y = 0, p = 0; y < height; y++) {
     const row = (y % SIDE) * SIDE;
@@ -119,9 +119,9 @@ export function* orderedValues(picture, levels, strength, share, output) {
       const o = ids[p] * 4;
       const force = strength[p] * scale;
       const threshold = THRESHOLDS[row + x % SIDE];
-      output[p] = (levelOf(red, colours[o], force, threshold) << 11)
-        | (levelOf(green, colours[o + 1], force, 1 - threshold) << 5) // where the others are dark: that is more even
-        | levelOf(blue, colours[o + 2], force, threshold);
+      output[p] = (levelOf(red, colors[o], force, threshold) << 11)
+        | (levelOf(green, colors[o + 1], force, 1 - threshold) << 5) // where the others are dark: that is more even
+        | levelOf(blue, colors[o + 2], force, threshold);
     }
     if ((y & 63) === 63) yield y / height;
   }
@@ -129,7 +129,7 @@ export function* orderedValues(picture, levels, strength, share, output) {
 }
 
 /** For every byte value its nearest level, the level on its other side, and how much of the light of that one is needed. */
-function neighbourLevels(values, nearest) {
+function neighborLevels(values, nearest) {
   const partner = new Uint8Array(256);
   const part = new Float32Array(256);
   for (let value = 0; value < 256; value++) {

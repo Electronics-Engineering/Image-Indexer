@@ -1,11 +1,11 @@
 /**
  * How the eye sees the pixels of a screen.
  *
- * With fewer colours, nearly every pixel is a little wrong. What matters is how that looks on a screen where every pixel
+ * With fewer colors, nearly every pixel is a little wrong. What matters is how that looks on a screen where every pixel
  * of the picture has one of its own. Two things count:
  *
- * - The light of neighbouring pixels mixes in the eye, so their errors can make up for each other.
- * - Every single pixel can be seen all the same. If its colour is too far from the right one, it stands out as a dot.
+ * - The light of neighboring pixels mixes in the eye, so their errors can make up for each other.
+ * - Every single pixel can be seen all the same. If its color is too far from the right one, it stands out as a dot.
  *
  * Without the first one, gradual changes would become steps, and tones would be wrong. Without the second one, there would
  * be grain everywhere, and dots in even areas.
@@ -21,7 +21,7 @@ export const ITSELF = 3;
 const UNSEEN = 6;
 /**
  * If a palette is far too small for a photo, nearly every pixel is far off anyway. So with such a palette, a pixel that is
- * off by more than this isn't much worse any more. Then the right tones win. With black and white alone, a dark grey would
+ * off by more than this isn't much worse any more. Then the right tones win. With black and white alone, a dark gray would
  * be plain black otherwise.
  */
 const STARK = 60;
@@ -45,7 +45,7 @@ export const CENTRE = WEIGHTS[REACH] ** 2;
 /**
  * How much a pixel stands out on its own.
  *
- * @param {number} squared  the squared distance between its colour and the right one
+ * @param {number} squared  the squared distance between its color and the right one
  * @param {boolean} [isCoarse]  whether the palette is far too small for the picture, see build.js
  */
 export function standsOut(squared, isCoarse = false) {
@@ -54,11 +54,11 @@ export function standsOut(squared, isCoarse = false) {
 }
 
 /**
- * How differences in the three amounts of light count for the eye: the darker a colour is, the more.
+ * How differences in the three amounts of light count for the eye: the darker a color is, the more.
  *
  * @param {import('../spaces.js').Space} space
- * @param {Float32Array} amounts  three for each colour, see amountsOf()
- * @returns {Float32Array} six factors for each colour: for the three squares, then for the three products
+ * @param {Float32Array} amounts  three for each color, see amountsOf()
+ * @returns {Float32Array} six factors for each color: for the three squares, then for the three products
  */
 export function countsOf({ slope, counts }, amounts) {
   const [k00, k11, k22, k01, k02, k12] = counts;

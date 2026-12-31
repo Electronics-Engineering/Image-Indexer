@@ -22,21 +22,21 @@ function time(label, work) {
 finish(reduce(finish(pictureFrom(photo().rgba, 160, 120)), {})); // let the compiler warm up
 const { rgba } = photo(width, height);
 console.log(`${width} x ${height} pixels`);
-const picture = time('count the colours', () => finish(pictureFrom(rgba, width, height)));
-time('256 colours, quick look, first time', () => finish(reduce(picture, { isQuick: true })));
-time('256 colours, quick look, another setting', () => finish(reduce(picture, { colours: 200, isQuick: true })));
-const best = time('256 colours, best palette', () => finish(reduce(picture, {})));
-time('small: 64 colours, ordered', () => finish(reduce(picture, { colours: 64, dither: 'ordered' })));
-time('16-bit colours', () => finish(reduce(picture, { mode: 'rgb565' })));
+const picture = time('count the colors', () => finish(pictureFrom(rgba, width, height)));
+time('256 colors, quick look, first time', () => finish(reduce(picture, { isQuick: true })));
+time('256 colors, quick look, another setting', () => finish(reduce(picture, { colors: 200, isQuick: true })));
+const best = time('256 colors, best palette', () => finish(reduce(picture, {})));
+time('small: 64 colors, ordered', () => finish(reduce(picture, { colors: 64, dither: 'ordered' })));
+time('16-bit colors', () => finish(reduce(picture, { mode: 'rgb565' })));
 time('write the PNG file', () => pngFrom(best));
 time('make it fit 800 x 480', () => finish(resize(rgba, width, height, sizeFor(width, height, 800, 480, 'inside'))));
 
-// Nearly every pixel has a colour of its own here. So this shows what each colour costs, which photos hide.
+// Nearly every pixel has a color of its own here. So this shows what each color costs, which photos hide.
 const { whole } = chance(3);
 const noise = painted(1400, 1000, () => [whole(0, 255), whole(0, 255), whole(0, 255)]);
-const colourful = finish(pictureFrom(noise.rgba, noise.width, noise.height));
-console.log(`\n${noise.width} x ${noise.height} pixels of noise with ${colourful.count} colours`);
-time('256 colours, quick look, first time', () => finish(reduce(colourful, { isQuick: true })));
-time('256 colours, quick look, another setting', () => finish(reduce(colourful, { colours: 200, isQuick: true })));
-time('256 colours, best palette', () => finish(reduce(colourful, {})));
-time('small: 64 colours, ordered', () => finish(reduce(colourful, { colours: 64, dither: 'ordered' })));
+const colorful = finish(pictureFrom(noise.rgba, noise.width, noise.height));
+console.log(`\n${noise.width} x ${noise.height} pixels of noise with ${colorful.count} colors`);
+time('256 colors, quick look, first time', () => finish(reduce(colorful, { isQuick: true })));
+time('256 colors, quick look, another setting', () => finish(reduce(colorful, { colors: 200, isQuick: true })));
+time('256 colors, best palette', () => finish(reduce(colorful, {})));
+time('small: 64 colors, ordered', () => finish(reduce(colorful, { colors: 64, dither: 'ordered' })));

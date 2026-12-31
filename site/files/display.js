@@ -11,7 +11,7 @@ import { bitsFor, packed } from './png-writer.js';
 /**
  * @typedef {Object} DisplayOptions
  * @property {1 | 2 | 4 | 8} [bits]  for each pixel, if the picture has a palette. The fewest that are enough if not given
- * @property {boolean} [swapped]  exchange the two bytes of each colour, as most displays on an SPI bus expect them
+ * @property {boolean} [swapped]  exchange the two bytes of each color, as most displays on an SPI bus expect them
  * @property {string} [rounding]  how the display fills up its 16 bits; the same as when the picture was reduced
  */
 
@@ -19,18 +19,18 @@ const swap = (value) => ((value & 0xff) << 8) | (value >> 8);
 
 /** The bits for each pixel of a picture with a palette. */
 export function bitsOf({ count }, { bits = bitsFor(count) } = {}) {
-  if (count > 1 << bits) throw new RangeError(`${count} colours don't fit into ${bits} bits`);
+  if (count > 1 << bits) throw new RangeError(`${count} colors don't fit into ${bits} bits`);
   return bits;
 }
 
-/** The colours of a palette in RGB565. */
-function paletteValues({ colours, count }, { swapped = false, rounding = 'replicate' } = {}) {
+/** The colors of a palette in RGB565. */
+function paletteValues({ colors, count }, { swapped = false, rounding = 'replicate' } = {}) {
   const levels = levelsFor(RGB565, rounding);
-  const values = Uint16Array.from({ length: count }, (_, entry) => pack(levels, colours, entry * 4));
+  const values = Uint16Array.from({ length: count }, (_, entry) => pack(levels, colors, entry * 4));
   return swapped ? values.map(swap) : values;
 }
 
-/** The colour of every pixel in RGB565. */
+/** The color of every pixel in RGB565. */
 export function pixelValues(reduced, options = {}) {
   if (reduced.mode === 'rgb565') return options.swapped ? reduced.stored.map(swap) : reduced.stored;
   const palette = paletteValues(reduced, options);
@@ -55,7 +55,7 @@ export function joined(...arrays) {
 }
 
 /**
- * Only the bytes. With a palette, all colours that the bits can tell apart come first, unused ones as 0, and then the
+ * Only the bytes. With a palette, all colors that the bits can tell apart come first, unused ones as 0, and then the
  * pixels. Every row begins with a new byte.
  *
  * @param {import('../reducer/reduce.js').Reduced} reduced
@@ -70,9 +70,9 @@ export function binaryFrom(reduced, options) {
   return joined(littleEndian(palette), packed(reduced.stored, reduced.width, reduced.height, bits));
 }
 
-/** Bytes that a picture needs in the memory of a microcontroller: its pixels, and two for each colour of a palette. */
-export function memoryFor(bits, width, height, colours = 0) {
-  return Math.ceil(width * bits / 8) * height + 2 * colours;
+/** Bytes that a picture needs in the memory of a microcontroller: its pixels, and two for each color of a palette. */
+export function memoryFor(bits, width, height, colors = 0) {
+  return Math.ceil(width * bits / 8) * height + 2 * colors;
 }
 
 const PIXELS_IN_BYTE = { 1: 'Eight pixels', 2: 'Four pixels', 4: 'Two pixels', 8: 'One pixel' };
@@ -96,7 +96,7 @@ export function headerFrom(reduced, variable, options = {}) {
     ['WIDTH', width, 'columns'],
     ['HEIGHT', height, 'rows'],
     ...(direct ? [] : [
-      ['COLOURS', count, 'entries of the palette'],
+      ['COLORS', count, 'entries of the palette'],
       ['BITS', bits, 'for each pixel'],
       ['STRIDE', stride, 'bytes from one row to the next'],
     ]),
@@ -109,7 +109,7 @@ export function headerFrom(reduced, variable, options = {}) {
     numbers(pixelValues(reduced, options), 4, 12),
     '};',
   ] : [
-    `/** @brief Colours of the palette in RGB565: 5 bits of red, 6 of green and 5 of blue${order}. */`,
+    `/** @brief Colors of the palette in RGB565: 5 bits of red, 6 of green and 5 of blue${order}. */`,
     `static const uint16_t ${variable}_palette[${count}] = {`,
     numbers(paletteValues(reduced, options), 4, 12),
     '};',
@@ -123,7 +123,7 @@ export function headerFrom(reduced, variable, options = {}) {
   return [
     '/**',
     ` * @file ${variable}.h`,
-    ` * @brief Picture of ${width} x ${height} pixels, ${memoryFor(bits, width, height, direct ? 0 : count)} bytes. Made with Image Reducer.`,
+    ` * @brief Picture of ${width} x ${height} pixels, ${memoryFor(bits, width, height, direct ? 0 : count)} bytes. Made with Image Indexer.`,
     ' */',
     `#ifndef ${macro}_H`,
     `#define ${macro}_H`,

@@ -1,11 +1,11 @@
 /**
- * The entries of a palette, and which groups of colours belong to each of them: always to the nearest one.
+ * The entries of a palette, and which groups of colors belong to each of them: always to the nearest one.
  *
- * When entries move, most colours can't be affected, and the distances between the entries tell which ones: a colour can
+ * When entries move, most colors can't be affected, and the distances between the entries tell which ones: a color can
  * only change to an entry that is closer to its own one than twice its own distance. So a change costs little, and the
- * result is exactly the same as if every colour had been compared with every entry. A change can also be taken back.
+ * result is exactly the same as if every color had been compared with every entry. A change can also be taken back.
  *
- * Entries only stand on colours that can be stored. So what is measured here is what the finished palette will have.
+ * Entries only stand on colors that can be stored. So what is measured here is what the finished palette will have.
  */
 
 import { searchesFor } from './nearest.js';
@@ -13,7 +13,7 @@ import { searchesFor } from './nearest.js';
 const NUMBERS = 5; // four coordinates and the weight
 /**
  * An error of more than this counts more than proportionally, where black and white are 255 apart. The eye finds a few
- * pixels in a completely wrong colour much worse than many that are a little off.
+ * pixels in a completely wrong color much worse than many that are a little off.
  */
 const LARGE = 40;
 /** Less than this is nothing. Rounding alone doesn't get that far. */
@@ -33,7 +33,7 @@ export class Arrangement {
   /**
    * @param {import('./groups.js').Groups} groups
    * @param {Float64Array} points  the entries, four coordinates each
-   * @param {Uint8Array} opaque  for every entry whether it is opaque. Opaque colours only belong to opaque entries.
+   * @param {Uint8Array} opaque  for every entry whether it is opaque. Opaque colors only belong to opaque entries.
    * @param {number} fixed  so many entries at the front never move
    * @param {(point: Float64Array, isOpaque: boolean) => void} store  moves a point to the closest one that can be stored
    */
@@ -50,14 +50,14 @@ export class Arrangement {
 
     this.entryOf = new Uint8Array(groups.count);
     this.off = new Float64Array(groups.count); // squared distance from its entry
-    this.sums = new Float64Array(count * NUMBERS); // of the colours that an entry follows, by weight
-    this.furthest = new Float64Array(count); // no colour of an entry has a larger squared distance
-    this.isStale = new Uint8Array(count); // other colours belong to it since it moved the last time
-    // The colours of every entry, as a chain that begins with head
+    this.sums = new Float64Array(count * NUMBERS); // of the colors that an entry follows, by weight
+    this.furthest = new Float64Array(count); // no color of an entry has a larger squared distance
+    this.isStale = new Uint8Array(count); // other colors belong to it since it moved the last time
+    // The colors of every entry, as a chain that begins with head
     this.head = new Int32Array(count).fill(-1);
     this.next = new Int32Array(groups.count);
     this.previous = new Int32Array(groups.count);
-    // The same colours, those furthest away from their entry first, as long as nothing changes
+    // The same colors, those furthest away from their entry first, as long as nothing changes
     this.lists = new Array(count).fill(null);
     this.isListed = new Uint8Array(count);
 
@@ -68,12 +68,12 @@ export class Arrangement {
     this.gaps = new Float64Array(count);
     this.nearMoved = new Uint8Array(count);
     this.gapsMoved = new Float64Array(count);
-    this.fresh = new Float64Array(groups.count); // the new squared distance of colours whose entry has moved
+    this.fresh = new Float64Array(groups.count); // the new squared distance of colors whose entry has moved
 
     // What was there before a change that may be taken back
     this.isKeeping = false;
     this.change = 0;
-    this.keptIn = new Int32Array(groups.count).fill(-1); // the last change in which a colour was kept
+    this.keptIn = new Int32Array(groups.count).fill(-1); // the last change in which a color was kept
     this.keptEntryIn = new Int32Array(count).fill(-1);
     this.kept = new Int32Array(groups.count);
     this.keptCount = 0;
@@ -93,7 +93,7 @@ export class Arrangement {
     this.assign();
   }
 
-  /** Put an entry onto the closest colour to a point in a list that can be stored. */
+  /** Put an entry onto the closest color to a point in a list that can be stored. */
   put(entry, list, at) {
     const { point } = this;
     for (let c = 0; c < 4; c++) point[c] = list[at + c];
@@ -101,7 +101,7 @@ export class Arrangement {
     this.points.set(point, entry * 4);
   }
 
-  /** Give every colour to its nearest entry for the first time. */
+  /** Give every color to its nearest entry for the first time. */
   assign() {
     const { groups, points, opaque } = this;
     const searches = searchesFor(points, opaque);
@@ -119,11 +119,11 @@ export class Arrangement {
   }
 
   /**
-   * Add up the error of all colours again. The running sum is quick, but every change leaves a little rounding behind. For
+   * Add up the error of all colors again. The running sum is quick, but every change leaves a little rounding behind. For
    * a palette that is nearly perfect, that would soon be more than the error itself. This sum only depends on where the
    * entries are.
    *
-   * @param {Float64Array} [sums]  receives the sum up to each colour
+   * @param {Float64Array} [sums]  receives the sum up to each color
    */
   measure(sums) {
     const { off, groups: { weights } } = this;
@@ -138,12 +138,12 @@ export class Arrangement {
 
   /* ---- small steps ---- */
 
-  /** Squared distance between a colour and an entry. */
+  /** Squared distance between a color and an entry. */
   squared(i, entry) {
-    const { points, groups: { points: colours } } = this;
+    const { points, groups: { points: colors } } = this;
     const o = i * 4, e = entry * 4;
-    const d0 = colours[o] - points[e], d1 = colours[o + 1] - points[e + 1];
-    const d2 = colours[o + 2] - points[e + 2], d3 = colours[o + 3] - points[e + 3];
+    const d0 = colors[o] - points[e], d1 = colors[o + 1] - points[e + 1];
+    const d2 = colors[o + 2] - points[e + 2], d3 = colors[o + 3] - points[e + 3];
     return d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3;
   }
 
@@ -173,7 +173,7 @@ export class Arrangement {
     if (next >= 0) this.previous[next] = previous;
   }
 
-  /** Count a colour in the average of an entry, or no longer. Only opaque colours decide how an opaque entry looks. */
+  /** Count a color in the average of an entry, or no longer. Only opaque colors decide how an opaque entry looks. */
   add(i, entry, sign) {
     if (this.opaque[entry] === 1 && i < this.groups.opaque) return;
     const { sums, groups: { points, weights } } = this;
@@ -192,7 +192,7 @@ export class Arrangement {
     if (squared > this.furthest[entry]) this.furthest[entry] = squared;
   }
 
-  /** A colour belongs to an entry now that has this squared distance. */
+  /** A color belongs to an entry now that has this squared distance. */
   give(i, entry, squared) {
     if (this.isKeeping) this.keep(i);
     const old = this.entryOf[i];
@@ -213,7 +213,7 @@ export class Arrangement {
   /* ---- refining ---- */
 
   /**
-   * Move every entry to the average of its colours, and give colours to other entries that are nearer now. That is one
+   * Move every entry to the average of its colors, and give colors to other entries that are nearer now. That is one
    * round of k-means.
    *
    * @param {number} [least]  entries that would win less than this by moving can wait for another round
@@ -237,7 +237,7 @@ export class Arrangement {
       point[3] = p3;
       this.store(point, this.opaque[entry] === 1);
       const then = (p0 - point[0]) ** 2 + (p1 - point[1]) ** 2 + (p2 - point[2]) ** 2 + (p3 - point[3]) ** 2;
-      if (then > now - STILL) continue; // it already stands on the best colour
+      if (then > now - STILL) continue; // it already stands on the best color
       points.set(point, e);
       moved[many++] = entry;
       isMoved[entry] = 1;
@@ -247,10 +247,10 @@ export class Arrangement {
     return before - this.error;
   }
 
-  /** Some entries have moved. Give all colours to the nearest one again. */
+  /** Some entries have moved. Give all colors to the nearest one again. */
   follow(many) {
     const { groups, opaque, moved, isMoved, off, head, next, near, gaps, nearMoved, gapsMoved, fresh, furthest, count } = this;
-    // Colours of an entry that has moved: any other entry may be nearer now if their own one is further away than
+    // Colors of an entry that has moved: any other entry may be nearer now if their own one is further away than
     // before. Otherwise only one that has moved as well.
     for (let m = 0; m < many; m++) {
       const own = moved[m];
@@ -291,7 +291,7 @@ export class Arrangement {
         this.give(i, best, least);
       }
     }
-    // Colours of all others: only an entry that has moved can take them.
+    // Colors of all others: only an entry that has moved can take them.
     for (let own = 0; own < count; own++) {
       if (isMoved[own] === 1 || head[own] < 0) continue;
       const limit = 4 * furthest[own];
@@ -309,7 +309,7 @@ export class Arrangement {
     for (let m = 0; m < many; m++) isMoved[moved[m]] = 0;
   }
 
-  /** Give the colours of an entry that hasn't moved to others around it that are nearer. Their gaps are squared here. */
+  /** Give the colors of an entry that hasn't moved to others around it that are nearer. Their gaps are squared here. */
   lose(own, around) {
     const { groups, opaque, off, head, next, near, gaps } = this;
     let most = 0;
@@ -333,8 +333,8 @@ export class Arrangement {
   }
 
   /**
-   * The same for an entry that hasn't changed since the beginning of a try. Only its furthest colours can be nearer to
-   * another one, and they come first in its list. So most colours don't even have to be looked at.
+   * The same for an entry that hasn't changed since the beginning of a try. Only its furthest colors can be nearer to
+   * another one, and they come first in its list. So most colors don't even have to be looked at.
    */
   loseFromList(own, around) {
     const { groups, opaque, off, near, gaps } = this;
@@ -342,7 +342,7 @@ export class Arrangement {
     let closest = Infinity;
     for (let n = 0; n < around; n++) if (gaps[n] < closest) closest = gaps[n];
     const list = this.lists[own];
-    let left = 0; // colours at the front of the list that have gone
+    let left = 0; // colors at the front of the list that have gone
     for (let place = 0; place < list.length; place++) {
       const i = list[place];
       const limit = 4 * off[i];
@@ -413,7 +413,7 @@ export class Arrangement {
   /* ---- trying something ---- */
 
   /**
-   * Take an entry away and put it onto a colour. Refine a little, and leave it there if the palette is better then.
+   * Take an entry away and put it onto a color. Refine a little, and leave it there if the palette is better then.
    *
    * @param {number} entry
    * @param {number} to  a group
@@ -429,8 +429,8 @@ export class Arrangement {
     old.error = this.error;
     const goal = this.error - Math.abs(this.error) * STILL; // rounding can make nothing a little less than nothing
 
-    // Its colours go to the others. The closest entries to its old place come first. None of its colours can need one
-    // that is further away than this: there and back to the colour, and on to the closest entry.
+    // Its colors go to the others. The closest entries to its old place come first. None of its colors can need one
+    // that is further away than this: there and back to the color, and on to the closest entry.
     this.keepEntry(entry);
     let closest = Infinity;
     for (let other = 0; other < this.count; other++) {

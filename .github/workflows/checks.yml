@@ -26,7 +26,7 @@ jobs:
           - { os: windows-2025, node: 24 }
           - { os: macos-26, node: 24 }
     runs-on: ${{ matrix.os }}                    # pinned runner images
-    timeout-minutes: 15                          # minutes before a hung job is cancelled
+    timeout-minutes: 15                          # minutes before a hung job is canceled
     steps:
       - uses: actions/checkout@v7                # the commit under test
         with:

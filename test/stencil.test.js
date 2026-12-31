@@ -12,8 +12,8 @@ const stencil = (source, from) => stencilOf(pictureOf(source), from);
 /** How much of each pixel a ring covers, with soft edges as programs draw them. */
 const ring = (x, y) => Math.max(0, Math.min(1, 5 - Math.abs(Math.hypot(x - 23.5, y - 23.5) - 14)));
 const mixed = (symbol, ground, share) => ground.map((value, c) => Math.round(value + (symbol[c] - value) * share));
-/** A ring in one colour on a ground in another one. */
-const symbol = (colour, ground, more = () => 0) => painted(48, 48, (x, y) => mixed(colour, ground, ring(x, y)).map((value) => value + more()));
+/** A ring in one color on a ground in another one. */
+const symbol = (color, ground, more = () => 0) => painted(48, 48, (x, y) => mixed(color, ground, ring(x, y)).map((value) => value + more()));
 const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
 
 test('a black symbol on white, drawn as a stencil on white, looks exactly the same', () => {
@@ -23,16 +23,16 @@ test('a black symbol on white, drawn as a stencil on white, looks exactly the sa
   stencil(other, 'bright').forEach((opacity, p) => assert.equal(opacity, other.rgba[p * 4]));
 });
 
-test('a symbol becomes completely opaque and its ground completely transparent, whatever their colours', () => {
+test('a symbol becomes completely opaque and its ground completely transparent, whatever their colors', () => {
   const inside = 23 * 48 + 9, outside = 0; // on the ring, and in a corner
-  for (const [colour, ground, from] of [
+  for (const [color, ground, from] of [
     [[4, 106, 69], WHITE, 'dark'], [[200, 30, 40], [240, 240, 240], 'dark'], [[60, 60, 60], [250, 246, 235], 'dark'],
     [WHITE, [20, 40, 90], 'bright'], [[246, 196, 69], [30, 30, 30], 'bright'],
   ]) {
-    const opacities = stencil(symbol(colour, ground), from);
-    assert.equal(opacities[inside], 255, `${colour} on ${ground}`);
-    assert.equal(opacities[outside], 0, `${colour} on ${ground}`);
-    const opposite = stencil(symbol(colour, ground), from === 'dark' ? 'bright' : 'dark');
+    const opacities = stencil(symbol(color, ground), from);
+    assert.equal(opacities[inside], 255, `${color} on ${ground}`);
+    assert.equal(opacities[outside], 0, `${color} on ${ground}`);
+    const opposite = stencil(symbol(color, ground), from === 'dark' ? 'bright' : 'dark');
     assert.deepEqual([opposite[inside], opposite[outside]], [0, 255], 'the other way round, it is the ground that stays');
   }
 });
@@ -40,8 +40,8 @@ test('a symbol becomes completely opaque and its ground completely transparent, 
 test('noise, as compressed photos have it, leaves no dots around a symbol', () => {
   // It is strong inside of a symbol and close to its edges, and hardly there further away.
   const { whole } = chance(4);
-  for (const [colour, ground, from] of [[[4, 106, 69], [242, 242, 240], 'dark'], [[230, 230, 230], [30, 60, 110], 'bright']]) {
-    const source = symbol(colour, ground);
+  for (const [color, ground, from] of [[[4, 106, 69], [242, 242, 240], 'dark'], [[230, 230, 230], [30, 60, 110], 'bright']]) {
+    const source = symbol(color, ground);
     for (let p = 0; p < 48 * 48; p++) {
       const size = Math.abs(Math.hypot(p % 48 - 23.5, Math.floor(p / 48) - 23.5) - 14) < 9 ? 5 : 1;
       const noise = whole(-size, size) + whole(-size, size) + whole(-size, size);
@@ -71,7 +71,7 @@ test('nothing gets more opaque than it is in the picture', () => {
   assert.deepEqual(stencil(ready, 'dark'), stencil(ready, 'alpha'));
 });
 
-test('a photo keeps all its steps, and a single colour counts by itself', () => {
+test('a photo keeps all its steps, and a single color counts by itself', () => {
   const opacities = stencil(photo(80, 60), 'dark');
   assert.ok(Math.min(...opacities) === 0 && Math.max(...opacities) === 255);
   const ends = opacities.filter((opacity) => opacity === 0 || opacity === 255).length;

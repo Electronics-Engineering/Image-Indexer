@@ -1,4 +1,4 @@
-/** Finds out where a set of colours is best cut in two, so that all are closest to the average of their part. */
+/** Finds out where a set of colors is best cut in two, so that all are closest to the average of their part. */
 
 const SLICES = 64; // places along each axis where a box can be cut
 const SUMS = 5; // four coordinates and the weight

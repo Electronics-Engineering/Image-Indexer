@@ -37,51 +37,51 @@ export function packed(stored, width, height, bits) {
 }
 
 /**
- * Write a reduced picture: with a palette if it has at most 256 colours, otherwise with the full colour of each pixel.
+ * Write a reduced picture: with a palette if it has at most 256 colors, otherwise with the full color of each pixel.
  *
  * @param {import('../reducer/reduce.js').Reduced} reduced
  * @param {PngOptions} [options]
  * @returns {Uint8Array}
  */
 export function pngFrom(reduced, options) {
-  return reduced.count <= 256 && reduced.colours.length <= 1024 && !reduced.opacity
+  return reduced.count <= 256 && reduced.colors.length <= 1024 && !reduced.opacity
     ? withPalette(reduced, options) : withoutPalette(reduced, pixelsOf(reduced), options);
 }
 
-function withPalette({ width, height, stored, colours, count }, { level = 'best', resolution } = {}) {
+function withPalette({ width, height, stored, colors, count }, { level = 'best', resolution } = {}) {
   const bits = bitsFor(count);
   const palette = new Uint8Array(count * 3);
   let opacities = 0; // up to the last entry that isn't opaque
   for (let entry = 0; entry < count; entry++) {
-    palette.set(colours.subarray(entry * 4, entry * 4 + 3), entry * 3);
-    if (colours[entry * 4 + 3] < 255) opacities = entry + 1;
+    palette.set(colors.subarray(entry * 4, entry * 4 + 3), entry * 3);
+    if (colors[entry * 4 + 3] < 255) opacities = entry + 1;
   }
   return file([
     ['IHDR', header(width, height, bits, 3)],
     ...(resolution ? [['pHYs', resolution]] : []),
     ['PLTE', palette],
-    ...(opacities > 0 ? [['tRNS', Uint8Array.from({ length: opacities }, (_, i) => colours[i * 4 + 3])]] : []),
+    ...(opacities > 0 ? [['tRNS', Uint8Array.from({ length: opacities }, (_, i) => colors[i * 4 + 3])]] : []),
     ['IDAT', smallest(packed(stored, width, height, bits), height, 1, level)],
     ['IEND', new Uint8Array(0)],
   ]);
 }
 
 /**
- * What all pixels have in common is left out: the opacity if nothing is transparent, and two of the three colours if
- * everything is grey.
+ * What all pixels have in common is left out: the opacity if nothing is transparent, and two of the three colors if
+ * everything is gray.
  */
 function withoutPalette({ width, height }, rgba, { level = 'best', resolution } = {}) {
-  let opaque = true, grey = true;
-  for (let o = 0; o < rgba.length && (opaque || grey); o += 4) {
+  let opaque = true, gray = true;
+  for (let o = 0; o < rgba.length && (opaque || gray); o += 4) {
     if (rgba[o + 3] !== 255) opaque = false;
-    if (rgba[o] !== rgba[o + 1] || rgba[o] !== rgba[o + 2]) grey = false;
+    if (rgba[o] !== rgba[o + 1] || rgba[o] !== rgba[o + 2]) gray = false;
   }
-  const channels = [0, ...(grey ? [] : [1, 2]), ...(opaque ? [] : [3])];
+  const channels = [0, ...(gray ? [] : [1, 2]), ...(opaque ? [] : [3])];
   const samples = channels.length;
   const plain = new Uint8Array(width * height * samples);
   for (let o = 0, at = 0; o < rgba.length; o += 4) for (let i = 0; i < samples; i++) plain[at++] = rgba[o + channels[i]];
   return file([
-    ['IHDR', header(width, height, 8, (grey ? 0 : 2) + (opaque ? 0 : 4))],
+    ['IHDR', header(width, height, 8, (gray ? 0 : 2) + (opaque ? 0 : 4))],
     ...(resolution ? [['pHYs', resolution]] : []),
     ['IDAT', smallest(plain, height, samples, level)],
     ['IEND', new Uint8Array(0)],
@@ -91,7 +91,7 @@ function withoutPalette({ width, height }, rgba, { level = 'best', resolution } 
 /* ---- filters ---- */
 
 /**
- * A filter stores differences to neighbours instead of the bytes themselves, and each row can have its own. Which way
+ * A filter stores differences to neighbors instead of the bytes themselves, and each row can have its own. Which way
  * to choose them is best depends on the picture, and only a try can tell.
  */
 const WAYS = [

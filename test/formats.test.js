@@ -14,7 +14,7 @@ import { logo, painted, photo, scopeScreen } from './pictures.js';
 const START = { made: 'lvgl', depth: '16', way: 'i8', file: 'source', swapped: false, stencil: 'alpha' };
 const pictureOf = ({ rgba, width, height }) => finish(pictureFrom(rgba, width, height));
 /** What the page knows about a picture. */
-const known = (picture) => ({ width: picture.width, height: picture.height, transparent: !picture.opaque, colours: picture.count, ...factsOf(picture) });
+const known = (picture) => ({ width: picture.width, height: picture.height, transparent: !picture.opaque, colors: picture.count, ...factsOf(picture) });
 const names = (chosen, picture) => rowsFor({ ...START, ...chosen }, picture && known(pictureOf(picture))).map(({ name }) => name).join(' ');
 
 test('every library lists its own formats by their names', () => {
@@ -49,8 +49,8 @@ test('the list says the name and the memory that the file then really has', () =
     for (const depth of ['16', '24']) {
       for (const swapped of [false, true]) {
         for (const row of rowsFor({ ...START, depth, swapped }, known(picture))) {
-          const { mode, colours = 256, bits } = WAYS[row.way];
-          const result = finish(reduce(picture, { mode, colours, depth: depth === '16' ? RGB565 : RGB888, isQuick: true }));
+          const { mode, colors = 256, bits } = WAYS[row.way];
+          const result = finish(reduce(picture, { mode, colors, depth: depth === '16' ? RGB565 : RGB888, isQuick: true }));
           assert.equal(lvglBinaryFrom(result, { bits, swapped }).length - 12, row.memory, row.name);
           assert.match(lvglSourceFrom(result, 'x', { bits, swapped }), new RegExp(`LV_COLOR_FORMAT_${row.name},`));
         }
@@ -59,8 +59,8 @@ test('the list says the name and the memory that the file then really has', () =
     if (!picture.opaque) continue;
     for (const file of ['source', 'binary']) {
       for (const row of rowsFor({ ...START, made: 'own', file }, known(picture))) {
-        const { mode, colours = 256, bits } = WAYS[row.way];
-        const result = finish(reduce(picture, { mode, colours, depth: RGB565, isQuick: true }));
+        const { mode, colors = 256, bits } = WAYS[row.way];
+        const result = finish(reduce(picture, { mode, colors, depth: RGB565, isQuick: true }));
         const chosen = { ...START, made: 'own', file, way: row.way };
         const { memory } = chosenFor(chosen, { ...known(picture), entries: result.count });
         if (file === 'binary') assert.equal(binaryFrom(result, { bits }).length, memory, row.name);
@@ -75,7 +75,7 @@ test('the list says the name and the memory that the file then really has', () =
 
 test('the list tells which formats lose nothing', () => {
   const enough = (picture) => rowsFor(START, known(pictureOf(picture))).filter(({ holds }) => holds.endsWith(', enough')).map(({ name }) => name).join(' ');
-  assert.equal(enough(scopeScreen()), 'I2 I4 I8', 'it has four colours');
+  assert.equal(enough(scopeScreen()), 'I2 I4 I8', 'it has four colors');
   assert.equal(enough(photo()), '');
   assert.equal(enough(painted(20, 20, (x, y) => [x * 12, x * 12, x * 12])), 'I8 L8');
   assert.equal(enough(painted(40, 40, (x, y) => [200, 0, 0, Math.min(255, x + y)])), 'I8 A8');
@@ -97,7 +97,7 @@ test('a stencil works for every picture, and the page says what it is made of', 
       const { isPossible, text, holds } = row(stencil, picture);
       const isWhole = picture === sign && stencil === 'alpha';
       assert.equal(isPossible, true);
-      assert.ok(text.endsWith(isWhole ? 'black until you set its colour, #C80000.' : 'black until you set a colour.'), text);
+      assert.ok(text.endsWith(isWhole ? 'black until you set its color, #C80000.' : 'black until you set a color.'), text);
       assert.equal(holds, isWhole ? 'only opacity, enough' : 'only opacity');
     }
   }
@@ -120,9 +120,9 @@ test('every format is explained in at most two lines', () => {
       }
     }
   }
-  assert.equal(chosenFor(START, known(pictureOf(scopeScreen()))).text, '1 byte for each pixel. All 4 colours of this picture fit in.');
-  assert.match(chosenFor({ ...START, way: 'i1' }, known(pictureOf(logo(30)))).text, /One of the 2 colours is “transparent”/);
-  assert.match(chosenFor({ ...START, way: 'i1' }, known(pictureOf(photo(9, 9)))).text, /picks the best 2 colours/);
+  assert.equal(chosenFor(START, known(pictureOf(scopeScreen()))).text, '1 byte for each pixel. All 4 colors of this picture fit in.');
+  assert.match(chosenFor({ ...START, way: 'i1' }, known(pictureOf(logo(30)))).text, /One of the 2 colors is “transparent”/);
+  assert.match(chosenFor({ ...START, way: 'i1' }, known(pictureOf(photo(9, 9)))).text, /picks the best 2 colors/);
 });
 
 test('the formats for a PNG file follow the picture', () => {
@@ -132,9 +132,9 @@ test('the formats for a PNG file follow the picture', () => {
   assert.equal(names(null), names(scenery), 'before there is a picture');
   assert.equal(names(icon), 'ARGB8888 ARGB6666 ARGB8565 ARGB1555 ARGB4444 ARGB8332 ARGB2222');
   assert.deepEqual(DEPTH_NAMES.map((name) => bitsIn(name).join('')), ['8888', '6666', '5658', '5551', '4444', '3328', '2222'], 'red, green, blue, opacity');
-  assert.equal(depthFor('RGB565', scenery).text, '65,536 colours to choose from.');
-  assert.equal(depthFor('RGB565', icon).text, '65,536 colours, and 256 steps of opacity.');
-  assert.equal(depthFor('RGB555', icon).text, '32,768 colours, but no soft edges or shadows.');
+  assert.equal(depthFor('RGB565', scenery).text, '65,536 colors to choose from.');
+  assert.equal(depthFor('RGB565', icon).text, '65,536 colors, and 256 steps of opacity.');
+  assert.equal(depthFor('RGB555', icon).text, '32,768 colors, but no soft edges or shadows.');
   for (const name of DEPTH_NAMES) for (const picture of [icon, scenery]) assert.ok(depthFor(name, picture).text.length <= 53, 'it fits into one line');
 });
 
@@ -143,10 +143,10 @@ test('a program that makes the chosen format out of the PNG file loses nothing',
   for (const source of [photo(60, 40), logo(40)]) {
     for (const name of DEPTH_NAMES) {
       const depth = bitsIn(name);
-      const file = pngFrom(finish(reduce(pictureOf(source), { colours: 64, depth, isQuick: true })));
-      const { PLTE: colours, tRNS: opacities = [] } = chunksOf(file);
+      const file = pngFrom(finish(reduce(pictureOf(source), { colors: 64, depth, isQuick: true })));
+      const { PLTE: colors, tRNS: opacities = [] } = chunksOf(file);
       const again = (value, bits) => levelsFor([bits, bits, bits, bits]).values[0][value >> (8 - bits)];
-      colours.forEach((value, i) => assert.equal(again(value, depth[i % 3]), value, `${name}: colour ${value}`));
+      colors.forEach((value, i) => assert.equal(again(value, depth[i % 3]), value, `${name}: color ${value}`));
       opacities.forEach((value) => assert.equal(again(value, depth[3]), value, `${name}: opacity ${value}`));
     }
   }

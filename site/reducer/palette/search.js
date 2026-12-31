@@ -30,11 +30,11 @@ export function* search(arrangement, isQuick) {
   const { groups, count, fixed } = arrangement;
   const next = numbersByChance();
   const patience = Math.max(LEAST_PATIENCE, count * PATIENCE);
-  const sums = new Float64Array(groups.count); // of the errors up to each colour
+  const sums = new Float64Array(groups.count); // of the errors up to each color
   let done = 0, before = arrangement.measure(sums);
   for (let tries = 1, inVain = 0; inVain < patience && arrangement.error > 0; tries++) {
     const entry = fixed + Math.floor(next() * (count - fixed));
-    // Colours far away from their entry, and those of many pixels, are chosen more often.
+    // Colors far away from their entry, and those of many pixels, are chosen more often.
     if (arrangement.tryMove(entry, placeIn(sums, next()), ROUNDS)) arrangement.measure(sums);
     if (before - arrangement.error > before * NOTHING) {
       before = arrangement.error;
@@ -57,7 +57,7 @@ export function* settle(arrangement, done) {
   }
 }
 
-/** The first colour up to which there is at least this share of the whole error. */
+/** The first color up to which there is at least this share of the whole error. */
 function placeIn(sums, share) {
   const wanted = share * sums[sums.length - 1];
   let low = 0, high = sums.length - 1;

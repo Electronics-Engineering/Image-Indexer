@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { change, count, hex, size, some, time, working } from '../site/app/words.js';
 
-test('sizes, changes, times and colours', () => {
+test('sizes, changes, times and colors', () => {
   assert.deepEqual([0, 999, 1009, 1024, 15258, 1022976, 3365000, 2.5 * 1024 ** 3].map(size), ['0 B', '999 B', '1,009 B', '1 KB', '14.9 KB', '999 KB', '3.21 MB', '2.5 GB']);
   assert.equal(size(1023.6 * 1024), '1 MB');
   assert.deepEqual([[100, 15], [100, 100], [1000, 5], [100, 131], [100, 470], [100, 0]].map(([before, after]) => change(before, after)), ['85% smaller', '', '99.5% smaller', '31% larger', '4.7× as large', '100% smaller']);

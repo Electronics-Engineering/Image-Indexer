@@ -1,5 +1,5 @@
 /** The version of this code. The tests compare it with the one of the page. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 /**
  * What to say if a worker can't even begin. The browser keeps the page's own files only for a while and then asks the server

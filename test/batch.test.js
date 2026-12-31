@@ -152,10 +152,10 @@ test('a file that can’t be saved doesn’t stop the others', async () => {
 test('an order only holds what matters for it', () => {
   const change = (...changes) => JSON.stringify(orderOf(Object.assign({}, START, ...changes)));
   assert.equal(change({ made: 'own', ground: '#ff0000', way: 'l8' }), change(), 'nothing for displays matters for a PNG file');
-  assert.notEqual(change({ colours: 16 }), change());
-  assert.equal(change({ kind: 'exact', colours: 16 }), change({ kind: 'exact' }));
+  assert.notEqual(change({ colors: 16 }), change());
+  assert.equal(change({ kind: 'exact', colors: 16 }), change({ kind: 'exact' }));
   const lvgl = { kind: 'display', made: 'lvgl' };
-  assert.equal(change(lvgl, { colours: 16, level: 'fast' }), change(lvgl));
+  assert.equal(change(lvgl, { colors: 16, level: 'fast' }), change(lvgl));
   assert.notEqual(change(lvgl, { file: 'binary' }), change(lvgl));
   const { settings, box, format, ground, options } = orderOf({ ...START, ...lvgl, way: 'a8', stencil: 'dark', size: '240x320', filled: true, ground: '#102030' });
   assert.deepEqual([settings.mode, settings.stencil, box, format, ground, options.bits], ['opacity', 'dark', { width: 240, height: 320, fit: 'inside', grows: true }, 'lvgl-source', [16, 32, 48], undefined]);

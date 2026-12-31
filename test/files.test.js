@@ -69,7 +69,7 @@ function decoded(png) {
   return { width, height, depth, type, rgba, names: chunks.map(({ name }) => name), opacities };
 }
 
-/** Transparent pixels have no colour that could be compared. */
+/** Transparent pixels have no color that could be compared. */
 function assertSame(found, wanted) {
   assert.equal(found.length, wanted.length);
   for (let o = 0; o < wanted.length; o += 4) {
@@ -83,13 +83,13 @@ function assertSame(found, wanted) {
 /* ---- PNG ---- */
 
 test('a PNG file has exactly the pixels it was made from, with and without a palette', async () => {
-  const grey = painted(31, 9, (x, y) => Array(3).fill((x * 37 + y * 101) & 255));
-  const softGrey = painted(40, 40, (x, y) => [...Array(3).fill((x * 6) & 255), (y * 6) & 255]);
+  const gray = painted(31, 9, (x, y) => Array(3).fill((x * 37 + y * 101) & 255));
+  const softGray = painted(40, 40, (x, y) => [...Array(3).fill((x * 6) & 255), (y * 6) & 255]);
   const cases = [
-    [scopeScreen(61, 43), {}, 3, 2], [scopeScreen(), { colours: 2 }, 3, 1], [photo(37, 29), { colours: 16 }, 3, 4],
-    [photo(37, 29), { colours: 17 }, 3, 8], [logo(), { colours: 64 }, 3, 8], [photo(), { mode: 'exact' }, 2, 8],
-    [logo(), { mode: 'rgb565' }, 6, 8], [photo(), { mode: 'rgb565' }, 2, 8], [grey, { mode: 'exact' }, 3, 8],
-    [softGrey, { mode: 'exact' }, 4, 8], [painted(1, 1, () => [1, 2, 3]), {}, 3, 1],
+    [scopeScreen(61, 43), {}, 3, 2], [scopeScreen(), { colors: 2 }, 3, 1], [photo(37, 29), { colors: 16 }, 3, 4],
+    [photo(37, 29), { colors: 17 }, 3, 8], [logo(), { colors: 64 }, 3, 8], [photo(), { mode: 'exact' }, 2, 8],
+    [logo(), { mode: 'rgb565' }, 6, 8], [photo(), { mode: 'rgb565' }, 2, 8], [gray, { mode: 'exact' }, 3, 8],
+    [softGray, { mode: 'exact' }, 4, 8], [painted(1, 1, () => [1, 2, 3]), {}, 3, 1],
   ];
   for (const [picture, settings, type, depth] of cases) {
     const result = reduced(picture, settings);
@@ -104,9 +104,9 @@ test('a PNG file has exactly the pixels it was made from, with and without a pal
 });
 
 test('transparent entries come first, so that the file lists no more opacities than necessary', () => {
-  const result = reduced(logo(), { colours: 64 });
+  const result = reduced(logo(), { colors: 64 });
   const { opacities } = decoded(pngFrom(result));
-  const clear = result.colours.filter((value, i) => i % 4 === 3 && value < 255).length;
+  const clear = result.colors.filter((value, i) => i % 4 === 3 && value < 255).length;
   assert.equal(opacities.length, clear);
   assert.equal(opacities[0], 0);
   assert.ok(!decoded(pngFrom(reduced(photo(), {}))).names.includes('tRNS'), 'none at all if everything is opaque');
@@ -121,7 +121,7 @@ test('the resolution of a screenshot is kept', () => {
 });
 
 test('a small file is never larger than what zlib makes of the same rows', () => {
-  for (const [picture, settings] of [[scopeScreen(), {}], [photo(), { colours: 64 }], [logo(200), { mode: 'exact' }]]) {
+  for (const [picture, settings] of [[scopeScreen(), {}], [photo(), { colors: 64 }], [logo(200), { mode: 'exact' }]]) {
     const result = reduced(picture, settings);
     const { width, height, stored } = result;
     if (result.count > 256) continue;
@@ -180,7 +180,7 @@ test('damaged files are refused, and what a file says about itself is known', as
   const numbers = (...list) => { const bytes = Buffer.alloc(list.length * 4); list.forEach((value, i) => bytes.writeUInt32BE(value, i * 4)); return [...bytes]; };
   const gamma = chunk('gAMA', numbers(45455));
   const usual = chunk('cHRM', numbers(31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000)), wide = chunk('cHRM', numbers(31270, 32900, 68000, 32000, 26500, 69000, 15000, 6000));
-  assert.equal(partsOf(join(gamma, usual)).managed, false, 'the colours of sRGB');
+  assert.equal(partsOf(join(gamma, usual)).managed, false, 'the colors of sRGB');
   assert.equal(partsOf(join(gamma, wide)).managed, true, 'those of Display P3');
   assert.equal(partsOf(join(gamma, wide, chunk('sRGB', [0]))).managed, false, 'sRGB counts more');
   assert.equal(partsOf(join(wide)).managed, false, 'browsers ignore them without a gamma value');
@@ -191,7 +191,7 @@ test('damaged files are refused, and what a file says about itself is known', as
   assert.equal(partsOf(join(chunk('pHYs', [0, 0, 11]))).resolution, null);
 });
 
-test('one colour of a file can be transparent, and only the bits that belong to it count', async () => {
+test('one color of a file can be transparent, and only the bits that belong to it count', async () => {
   const fileWith = (depth, type, width, hidden, rows) => {
     const chunk = (name, content) => {
       const bytes = Buffer.alloc(content.length + 12);

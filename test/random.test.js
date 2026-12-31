@@ -22,8 +22,8 @@ test('random pictures and settings keep every promise', { timeout: SECONDS * 100
     const { pick, whole, next } = random;
     const { rgba, width, height } = anything(random);
     const settings = {
-      mode: pick(['palette', 'palette', 'palette', 'palette', 'rgb565', 'grey', 'opacity', 'exact']),
-      colours: pick([1, 2, 3, 4, 5, 16, 17, 64, 255, 256]),
+      mode: pick(['palette', 'palette', 'palette', 'palette', 'rgb565', 'gray', 'opacity', 'exact']),
+      colors: pick([1, 2, 3, 4, 5, 16, 17, 64, 255, 256]),
       depth: pick([RGB888, RGB888, RGB565, RGB565, [6, 6, 6, 6], [5, 5, 5, 1], [4, 4, 4, 4], [3, 3, 2, 8], [2, 2, 2, 2], [whole(1, 8), whole(1, 8), whole(1, 8), whole(1, 8)]]),
       rounding: pick(['replicate', 'centered', 'truncate', 'high']),
       dither: pick(['floyd-steinberg', 'riemersma', 'ordered', 'none']),
@@ -32,7 +32,7 @@ test('random pictures and settings keep every promise', { timeout: SECONDS * 100
       isQuick: pick([true, false]),
       stencil: pick(['alpha', 'dark', 'bright']),
     };
-    settings.pinned = Array.from({ length: Math.min(settings.colours, pick([0, 0, 0, 1, 3])) }, () => [whole(0, 255), whole(0, 255), whole(0, 255), pick([255, 90])]);
+    settings.pinned = Array.from({ length: Math.min(settings.colors, pick([0, 0, 0, 1, 3])) }, () => [whole(0, 255), whole(0, 255), whole(0, 255), pick([255, 90])]);
     const about = `seed ${seed}: ${width} x ${height}, ${JSON.stringify(settings)}`;
     try {
       const picture = finish(pictureFrom(rgba, width, height));
@@ -41,7 +41,7 @@ test('random pictures and settings keep every promise', { timeout: SECONDS * 100
       const depth = settings.mode === 'rgb565' ? RGB565 : settings.depth;
       const isAll = depth.every((bits) => bits === 8);
       const levels = levelsFor(depth, isAll ? 'replicate' : settings.rounding).values;
-      /** Whether so many channels of a pixel have values that can be stored. The modes with greys or opacities keep all of the opacity. */
+      /** Whether so many channels of a pixel have values that can be stored. The modes with grays or opacities keep all of the opacity. */
       const isLegal = (pixel, channels) => pixel[3] === 0 || levels.slice(0, channels).every((values, c) => values.includes(pixel[c]));
       const seen = new Set(), before = new Set();
       let legal = true, sameOpacity = true, sameEnds = true, moreOpaque = false;
@@ -56,17 +56,17 @@ test('random pictures and settings keep every promise', { timeout: SECONDS * 100
         if (!isLegal(pixels.subarray(o, o + 4), settings.mode === 'palette' ? 4 : 3)) legal = false;
       }
       if (settings.mode === 'palette') {
-        assert.ok(result.count <= settings.colours, `${result.count} colours`);
+        assert.ok(result.count <= settings.colors, `${result.count} colors`);
         assert.ok(settings.pinned.length > 0 || seen.size === result.count, 'every entry is used');
-        if (settings.pinned.length === 0 && settings.colours > 1) assert.ok(sameEnds, 'opaque and transparent pixels stay that');
-        assert.ok(legal, 'only colours that can be stored');
-        if (isAll && before.size + settings.pinned.length <= settings.colours) assert.ok(result.difference.none, 'nothing had to change');
+        if (settings.pinned.length === 0 && settings.colors > 1) assert.ok(sameEnds, 'opaque and transparent pixels stay that');
+        assert.ok(legal, 'only colors that can be stored');
+        if (isAll && before.size + settings.pinned.length <= settings.colors) assert.ok(result.difference.none, 'nothing had to change');
         assert.ok(result.stored.every((entry) => entry < result.count));
       }
-      if (['rgb565', 'grey', 'opacity'].includes(settings.mode)) assert.ok(legal);
-      if (['rgb565', 'grey'].includes(settings.mode) || (settings.mode === 'opacity' && settings.stencil === 'alpha' && !picture.opaque)) assert.ok(sameOpacity);
+      if (['rgb565', 'gray', 'opacity'].includes(settings.mode)) assert.ok(legal);
+      if (['rgb565', 'gray'].includes(settings.mode) || (settings.mode === 'opacity' && settings.stencil === 'alpha' && !picture.opaque)) assert.ok(sameOpacity);
       if (settings.mode === 'opacity') assert.ok(!moreOpaque, 'nothing gets more opaque than it was');
-      if (settings.mode === 'grey') assert.ok(result.count <= Math.max(...levels.slice(0, 3).map(({ length }) => length)));
+      if (settings.mode === 'gray') assert.ok(result.count <= Math.max(...levels.slice(0, 3).map(({ length }) => length)));
       if (settings.mode === 'exact') assert.ok(result.difference.none);
       const { visible, psnr } = result.difference;
       assert.ok(visible >= 0 && visible < 150 && psnr > 0, JSON.stringify(result.difference));
